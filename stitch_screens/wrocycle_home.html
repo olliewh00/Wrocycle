@@ -344,6 +344,125 @@
     </div>
   </section>
 
+  <!-- ===== WROCŁAW E-RECYCLING MAP ===== -->
+  <section id="ewaste-map" class="py-10 sm:py-16 bg-surface-container-low/60 border-y border-outline-variant/15">
+    <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+          <div class="inline-flex items-center gap-1.5 bg-error/10 text-error px-3 py-1 rounded-full text-xs font-bold mb-3">
+            <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">battery_charging_full</span>
+            <span data-i18n="ewaste_badge">Elektrośmieci &amp; PSZOK</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-on-surface mb-1.5" data-i18n="ewaste_title">Najbliższy punkt E-Recyklingu we Wrocławiu</h2>
+          <p class="text-sm sm:text-base text-on-surface-variant max-w-2xl" data-i18n="ewaste_desc">Oddaj zepsutą elektronikę, kable, ładowarki i baterie za darmo w miejskich punktach PSZOK.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="findNearestEwaste()" class="bg-primary text-on-primary px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2 hover:opacity-90 active:scale-[0.97] transition-all shadow-sm">
+            <span class="material-symbols-outlined text-lg">my_location</span>
+            <span data-i18n="ewaste_nearest_btn">Znajdź najbliższy</span>
+          </button>
+          <a id="ewaste-gmaps-all" href="https://www.google.com/maps/search/PSZOK+elektro%C5%9Bmieci+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" class="bg-white border border-outline-variant/50 text-on-surface px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2 hover:bg-surface-container transition-all active:scale-[0.97]">
+            <span class="material-symbols-outlined text-lg text-primary">open_in_new</span>
+            <span data-i18n="ewaste_open_gmaps">Otwórz w Google Maps</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        <!-- Map Iframe -->
+        <div class="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-2 sm:p-3 shadow-sm border border-outline-variant/20 flex flex-col">
+          <div class="relative w-full h-[300px] sm:h-[380px] lg:h-full lg:min-h-[400px] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-container">
+            <iframe
+              id="ewaste-map-iframe"
+              title="Wrocław E-Recycling Map"
+              class="w-full h-full border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=PSZOK+Wroc%C5%82aw&t=&z=12&ie=UTF8&iwloc=&output=embed">
+            </iframe>
+          </div>
+          <div class="flex items-center justify-between gap-3 px-2 pt-2.5 pb-1 text-xs text-on-surface-variant">
+            <span id="ewaste-selected-label" class="font-semibold text-on-surface truncate">📍 Wrocław — Punkty PSZOK &amp; Elektrośmieci</span>
+            <a id="ewaste-directions-link" href="https://www.google.com/maps/search/PSZOK+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" class="text-primary font-bold whitespace-nowrap inline-flex items-center gap-1 hover:underline">
+              <span data-i18n="ewaste_directions">Nawiguj</span>
+              <span class="material-symbols-outlined text-sm">directions</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Pin Cards List -->
+        <div class="lg:col-span-5 flex flex-col gap-3" id="ewaste-pins-list">
+          <!-- Pin 1: PSZOK Michalczyka -->
+          <div onclick="selectEwastePin(0)" id="ewaste-pin-0" class="bg-white rounded-2xl p-4 border-2 border-primary/30 shadow-sm cursor-pointer transition-all hover:border-primary">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                <h3 class="font-bold text-sm sm:text-base text-on-surface">PSZOK Michalczyka</h3>
+              </div>
+              <span class="bg-waste-green/15 text-waste-green text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase" data-i18n="status_open">Czynny</span>
+            </div>
+            <p class="text-xs text-on-surface-variant ml-7 mb-2">ul. Kazimierza Michalczyka 9, 53-633 Wrocław</p>
+            <div class="flex items-center justify-between ml-7 text-[11px] text-on-surface-variant">
+              <span>🕒 Pn–Pt 8:00–18:00 · Sob 8:00–16:00</span>
+              <a href="https://www.google.com/maps/search/?api=1&query=PSZOK+ul.+Kazimierza+Michalczyka+9+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
+                Maps <span class="material-symbols-outlined text-xs">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Pin 2: PSZOK Szwajcarska -->
+          <div onclick="selectEwastePin(1)" id="ewaste-pin-1" class="bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                <h3 class="font-bold text-sm sm:text-base text-on-surface">PSZOK Szwajcarska</h3>
+              </div>
+              <span class="bg-waste-green/15 text-waste-green text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase" data-i18n="status_open">Czynny</span>
+            </div>
+            <p class="text-xs text-on-surface-variant ml-7 mb-2">ul. Szwajcarska 15, 54-405 Wrocław</p>
+            <div class="flex items-center justify-between ml-7 text-[11px] text-on-surface-variant">
+              <span>🕒 Pn–Pt 8:00–18:00 · Sob 8:00–16:00</span>
+              <a href="https://www.google.com/maps/search/?api=1&query=PSZOK+ul.+Szwajcarska+15+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
+                Maps <span class="material-symbols-outlined text-xs">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Pin 3: Pasaż Grunwaldzki (Near PWr Dorms) -->
+          <div onclick="selectEwastePin(2)" id="ewaste-pin-2" class="bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary text-xl" style="font-variation-settings: 'FILL' 1;">battery_charging_full</span>
+                <h3 class="font-bold text-sm sm:text-base text-on-surface">Pasaż Grunwaldzki (PWr)</h3>
+              </div>
+              <span class="bg-secondary/15 text-secondary text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase" data-i18n="status_small">Małe E-odpady</span>
+            </div>
+            <p class="text-xs text-on-surface-variant ml-7 mb-2">pl. Grunwaldzki 22, 50-363 Wrocław</p>
+            <div class="flex items-center justify-between ml-7 text-[11px] text-on-surface-variant">
+              <span>🔋 Baterie, kable, drobne RTV (blisko akademików)</span>
+              <a href="https://www.google.com/maps/search/?api=1&query=Pasa%C5%BC+Grunwaldzki+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
+                Maps <span class="material-symbols-outlined text-xs">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Pin 4: PSZOK Janowska (Temp Closed) -->
+          <div onclick="selectEwastePin(3)" id="ewaste-pin-3" class="bg-white/75 rounded-2xl p-4 border border-outline-variant/20 shadow-sm cursor-pointer transition-all hover:border-outline">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-on-surface-variant text-xl">location_off</span>
+                <h3 class="font-bold text-sm sm:text-base text-on-surface-variant">PSZOK Janowska</h3>
+              </div>
+              <span class="bg-error/10 text-error text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase" data-i18n="status_closed">Czasowo nieczynny</span>
+            </div>
+            <p class="text-xs text-on-surface-variant ml-7 mb-1">ul. Janowska 51, 54-067 Wrocław</p>
+            <p class="text-[11px] text-error/80 ml-7" data-i18n="janowska_note">Modernizacja placu — skorzystaj z Michalczyka lub Szwajcarskiej.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== GAME CTA ===== -->
   <section class="py-8 sm:py-12 md:py-20">
     <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
@@ -660,6 +779,82 @@
     document.getElementById('error-toast').classList.add('hidden');
   }
 
+  // ===== E-WASTE MAP PINS (WROCŁAW) =====
+  const EWASTE_PINS = [
+    {
+      name: 'PSZOK Michalczyka',
+      address: 'ul. Kazimierza Michalczyka 9, 53-633 Wrocław',
+      query: 'PSZOK+ul.+Kazimierza+Michalczyka+9+Wroc%C5%82aw',
+      lat: 51.1165, lng: 17.0018, active: true,
+    },
+    {
+      name: 'PSZOK Szwajcarska',
+      address: 'ul. Szwajcarska 15, 54-405 Wrocław',
+      query: 'PSZOK+ul.+Szwajcarska+15+Wroc%C5%82aw',
+      lat: 51.1128, lng: 16.9574, active: true,
+    },
+    {
+      name: 'Pasaż Grunwaldzki (PWr)',
+      address: 'pl. Grunwaldzki 22, 50-363 Wrocław',
+      query: 'Pasa%C5%BC+Grunwaldzki+pl.+Grunwaldzki+22+Wroc%C5%82aw',
+      lat: 51.1119, lng: 17.0598, active: true,
+    },
+    {
+      name: 'PSZOK Janowska (Nieczynny)',
+      address: 'ul. Janowska 51, 54-067 Wrocław',
+      query: 'PSZOK+ul.+Janowska+51+Wroc%C5%82aw',
+      lat: 51.1605, lng: 16.9295, active: false,
+    },
+  ];
+
+  function selectEwastePin(idx) {
+    const pin = EWASTE_PINS[idx];
+    if (!pin) return;
+
+    document.getElementById('ewaste-map-iframe').src =
+      `https://maps.google.com/maps?q=${pin.query}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+    document.getElementById('ewaste-selected-label').textContent = `📍 ${pin.name} — ${pin.address}`;
+    document.getElementById('ewaste-directions-link').href =
+      `https://www.google.com/maps/dir/?api=1&destination=${pin.query}`;
+
+    EWASTE_PINS.forEach((_, i) => {
+      const card = document.getElementById(`ewaste-pin-${i}`);
+      if (card) {
+        card.className = i === idx
+          ? 'bg-white rounded-2xl p-4 border-2 border-primary shadow-md cursor-pointer transition-all'
+          : 'bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary';
+      }
+    });
+  }
+
+  function findNearestEwaste() {
+    if (!navigator.geolocation) {
+      selectEwastePin(2);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        EWASTE_PINS.forEach((p, i) => {
+          if (!p.active) return;
+          const d = Math.hypot(p.lat - latitude, p.lng - longitude);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        });
+        selectEwastePin(bestIdx);
+      },
+      () => {
+        // Fallback if user denies location: open general Wrocław PSZOK search
+        window.open('https://www.google.com/maps/search/PSZOK+elektro%C5%9Bmieci+Wroc%C5%82aw', '_blank');
+      },
+      { timeout: 6000 }
+    );
+  }
+
   // ===== i18n =====
   const i18n = {
     pl: {
@@ -672,6 +867,14 @@
       action_label: "Akcja / Action", scan_next: "Skanuj kolejny", close_btn: "Zamknij",
       error_title: "Błąd",
       pillars_title: "Pięć Filarów Segregacji", pillars_desc: "Poznaj zasady sortowania odpadów w Polsce.",
+      ewaste_badge: "Elektrośmieci & PSZOK",
+      ewaste_title: "Najbliższy punkt E-Recyklingu we Wrocławiu",
+      ewaste_desc: "Oddaj zepsutą elektronikę, kable, ładowarki i baterie za darmo w miejskich punktach PSZOK.",
+      ewaste_nearest_btn: "Znajdź najbliższy",
+      ewaste_open_gmaps: "Otwórz w Google Maps",
+      ewaste_directions: "Nawiguj",
+      status_open: "Czynny", status_small: "Małe E-odpady", status_closed: "Czasowo nieczynny",
+      janowska_note: "Modernizacja placu — skorzystaj z Michalczyka lub Szwajcarskiej.",
       game_title: "Graj i Ucz się!", game_desc: "Sprawdź swoją wiedzę w naszej grze edukacyjnej. Przeciągnij odpad do odpowiedniego kosza!",
       game_btn: "Uruchom Grę",
       news_title: "Chcesz wiedzieć więcej?", news_desc: "Zapisz się do naszego eko-poradnika.",
@@ -687,6 +890,14 @@
       action_label: "Action", scan_next: "Scan next", close_btn: "Close",
       error_title: "Error",
       pillars_title: "Five Pillars of Sorting", pillars_desc: "Learn the waste sorting rules in Poland.",
+      ewaste_badge: "E-Waste & PSZOK",
+      ewaste_title: "Nearest E-Recycling Drop-Off in Wrocław",
+      ewaste_desc: "Drop off broken electronics, cables, chargers, and batteries for free at municipal PSZOK points.",
+      ewaste_nearest_btn: "Find Nearest",
+      ewaste_open_gmaps: "Open in Google Maps",
+      ewaste_directions: "Directions",
+      status_open: "Open", status_small: "Small E-Waste", status_closed: "Temp. Closed",
+      janowska_note: "Site under renovation — use Michalczyka or Szwajcarska instead.",
       game_title: "Play & Learn!", game_desc: "Test your knowledge in our educational game. Swipe waste to the right bin!",
       game_btn: "Launch Game",
       news_title: "Want to know more?", news_desc: "Subscribe to our eco-guide.",
