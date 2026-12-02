@@ -567,13 +567,19 @@
     updateCard();
   }
 
-  // Load approved community photos from backend if available
-  fetch('/api/game-items')
+  // Load approved community photos from backend (newest first so newly added photos appear immediately)
+  fetch('/api/game-items', { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(data => {
       if (data && Array.isArray(data.items) && data.items.length > 0) {
-        data.items.forEach(it => wasteItems.push(it));
-        buildDots();
+        const newestFirst = data.items.slice().reverse();
+        wasteItems.unshift(...newestFirst);
+        if (itemsSorted === 0 && !isDragging && !cardLocked) {
+          currentItemIndex = 0;
+          updateCard();
+        } else {
+          buildDots();
+        }
       }
     })
     .catch(() => {});

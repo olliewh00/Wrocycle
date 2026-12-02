@@ -871,10 +871,10 @@
         throw new Error(body.detail || 'Could not add photo.');
       }
 
-      status.className = 'text-[11px] font-semibold mt-2 pl-6 text-waste-green';
-      status.textContent = currentLang === 'pl'
-        ? '✅ Dodano do gry (metadane GPS usunięte)!'
-        : '✅ Added to game (GPS metadata stripped)!';
+      status.className = 'text-[11px] font-semibold mt-2 pl-6 text-waste-green flex items-center justify-between gap-2';
+      status.innerHTML = currentLang === 'pl'
+        ? '<span>✅ Dodano do gry (GPS usunięte)!</span><a href="/game" class="underline font-bold text-primary whitespace-nowrap">Zagraj teraz →</a>'
+        : '<span>✅ Added to game (GPS stripped)!</span><a href="/game" class="underline font-bold text-primary whitespace-nowrap">Play now →</a>';
     } catch (err) {
       status.className = 'text-[11px] font-semibold mt-2 pl-6 text-error';
       status.textContent = '❌ ' + err.message;
