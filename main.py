@@ -68,20 +68,32 @@ app.mount("/community_uploads", StaticFiles(directory=str(COMMUNITY_DIR)), name=
 # ──────────────────────────────────────────────
 
 def _serve_html_with_ga(html_path: Path) -> HTMLResponse:
-    """Serve an HTML page and inject Google Analytics 4 (gtag.js) if GA_MEASUREMENT_ID is set."""
+    """Serve an HTML page and inject Google Tag Manager / GA4 snippet."""
     html = html_path.read_text(encoding="utf-8")
-    ga_id = os.getenv("GA_MEASUREMENT_ID", "").strip()
-    if ga_id:
-        ga_snippet = (
-            f'\n<!-- Google tag (gtag.js) -->\n'
-            f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga_id}"></script>\n'
-            f'<script>\n'
-            f'  window.dataLayer = window.dataLayer || [];\n'
-            f'  function gtag(){{dataLayer.push(arguments);}}\n'
-            f'  gtag("js", new Date());\n'
-            f'  gtag("config", "{ga_id}", {{ "anonymize_ip": true }});\n'
-            f'</script>\n'
-        )
+    tag_id = os.getenv("GA_MEASUREMENT_ID", "GTM-5TJCHVCM").strip()
+    if tag_id:
+        if tag_id.startswith("GTM-"):
+            ga_snippet = (
+                f'\n<!-- Google Tag Manager / Google tag -->\n'
+                f'<script async src="https://www.googletagmanager.com/gtm.js?id={tag_id}"></script>\n'
+                f'<script>\n'
+                f'  window.dataLayer = window.dataLayer || [];\n'
+                f'  function gtag(){{dataLayer.push(arguments);}}\n'
+                f'  gtag("js", new Date());\n'
+                f'  dataLayer.push({{"gtm.start": new Date().getTime(), event: "gtm.js"}});\n'
+                f'</script>\n'
+            )
+        else:
+            ga_snippet = (
+                f'\n<!-- Google tag (gtag.js) -->\n'
+                f'<script async src="https://www.googletagmanager.com/gtag/js?id={tag_id}"></script>\n'
+                f'<script>\n'
+                f'  window.dataLayer = window.dataLayer || [];\n'
+                f'  function gtag(){{dataLayer.push(arguments);}}\n'
+                f'  gtag("js", new Date());\n'
+                f'  gtag("config", "{tag_id}", {{ "anonymize_ip": true }});\n'
+                f'</script>\n'
+            )
         html = html.replace("</head>", f"{ga_snippet}</head>", 1)
     return HTMLResponse(content=html)
 
@@ -458,7 +470,8 @@ async def health():
         "status": "ok",
         "gemini_configured": has_gemini,
         "openai_configured": has_openai,
-        "ga4_configured": bool(os.getenv("GA_MEASUREMENT_ID", "").strip()),
+        "ga4_configured": bool(os.getenv("GA_MEASUREMENT_ID", "GTM-5TJCHVCM").strip()),
+        "tag_id": os.getenv("GA_MEASUREMENT_ID", "GTM-5TJCHVCM").strip(),
         "model": os.getenv("GEMINI_MODEL", os.getenv("OPENAI_MODEL", "not set")),
     }
 
