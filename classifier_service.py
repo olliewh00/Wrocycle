@@ -101,63 +101,104 @@ def classify_waste(image: Image.Image) -> dict:
 
 def _classify_gemini(image: Image.Image, api_key: str) -> dict:
     """
-    Classifies the image using Google's new GenAI SDK with exponential backoff retries.
+    Classifies the image using Google's GenAI SDK with retries and automatic
+    fallback to Flash models if the primary model is overloaded (503/429).
     """
     from google import genai
     from google.genai import types
     from google.genai.errors import APIError
     import time
-    
-    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+    primary_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    fallback_models = [primary_model]
+    for candidate in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+        if candidate not in fallback_models:
+            fallback_models.append(candidate)
+
     client = genai.Client(api_key=api_key)
-    
+
     # Convert image to RGB if it isn't, as some image formats (like RGBA) can fail
     if image.mode != "RGB":
         image = image.convert("RGB")
-        
-    max_retries = 3
-    delay = 1.0  # seconds
-    
-    for attempt in range(max_retries + 1):
-        try:
-            # Call Gemini Vision API
-            response = client.models.generate_content(
-                model=model_name,
-                contents=[image, SYSTEM_INSTRUCTION],
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json"
+
+    last_error = None
+    for model_name in fallback_models:
+        max_retries = 2
+        delay = 1.0  # seconds
+
+        for attempt in range(max_retries + 1):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=[image, SYSTEM_INSTRUCTION],
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json"
+                    ),
                 )
-            )
-            
-            if not response.text:
-                raise ValueError("Gemini returned an empty response.")
-                
-            return parse_json_response(response.text)
-            
-        except APIError as api_err:
-            error_code = getattr(api_err, "code", None)
-            error_msg = str(api_err).upper()
-            
-            is_retryable = (
-                error_code in [429, 500, 503, 504] or
-                any(kw in error_msg for kw in ["500", "503", "429", "INTERNAL", "UNAVAILABLE", "TIMEOUT", "RESOURCE_EXHAUSTED"])
-            )
-            
-            if is_retryable and attempt < max_retries:
-                time.sleep(delay)
-                delay *= 2.0
-                continue
-            raise RuntimeError(f"Error calling Google Gemini API: {str(api_err)}") from api_err
-            
-        except Exception as e:
-            err_msg = str(e).upper()
-            is_retryable_exception = any(kw in err_msg for kw in ["500", "503", "429", "INTERNAL", "UNAVAILABLE", "TIMEOUT", "CONNECTION", "RESET", "EOF"])
-            
-            if is_retryable_exception and attempt < max_retries:
-                time.sleep(delay)
-                delay *= 2.0
-                continue
-            raise RuntimeError(f"Error calling Google Gemini API: {str(e)}") from e
+
+                if not response.text:
+                    raise ValueError("Gemini returned an empty response.")
+
+                return parse_json_response(response.text)
+
+            except APIError as api_err:
+                last_error = api_err
+                error_code = getattr(api_err, "code", None)
+                error_msg = str(api_err).upper()
+
+                is_retryable = (
+                    error_code in [429, 500, 503, 504]
+                    or any(
+                        kw in error_msg
+                        for kw in [
+                            "500",
+                            "503",
+                            "429",
+                            "INTERNAL",
+                            "UNAVAILABLE",
+                            "TIMEOUT",
+                            "RESOURCE_EXHAUSTED",
+                            "HIGH DEMAND",
+                        ]
+                    )
+                )
+
+                if is_retryable and attempt < max_retries:
+                    time.sleep(delay)
+                    delay *= 2.0
+                    continue
+                if is_retryable:
+                    break  # Try next fallback model
+                raise RuntimeError(f"Error calling Google Gemini API: {str(api_err)}") from api_err
+
+            except Exception as e:
+                last_error = e
+                err_msg = str(e).upper()
+                is_retryable_exception = any(
+                    kw in err_msg
+                    for kw in [
+                        "500",
+                        "503",
+                        "429",
+                        "INTERNAL",
+                        "UNAVAILABLE",
+                        "TIMEOUT",
+                        "CONNECTION",
+                        "RESET",
+                        "EOF",
+                        "HIGH DEMAND",
+                    ]
+                )
+
+                if is_retryable_exception and attempt < max_retries:
+                    time.sleep(delay)
+                    delay *= 2.0
+                    continue
+                if is_retryable_exception:
+                    break  # Try next fallback model
+                raise RuntimeError(f"Error calling Google Gemini API: {str(e)}") from e
+
+    raise RuntimeError(f"Error calling Google Gemini API: {str(last_error)}") from last_error
 
 def _classify_openai(image: Image.Image, api_key: str) -> dict:
     """

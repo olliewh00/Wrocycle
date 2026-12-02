@@ -161,10 +161,35 @@
               <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover rounded-2xl bg-black"></video>
               <div class="viewfinder-corners"></div>
               <div class="scan-line"></div>
-              <!-- Capture button -->
-              <button onclick="capturePhoto()" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-16 h-16 bg-white rounded-full shadow-xl flex items-center justify-center active:scale-90 transition-transform border-4 border-primary/30">
-                <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                  <span class="material-symbols-outlined text-white text-2xl">photo_camera</span>
+
+              <!-- Top Live Status + Close -->
+              <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between">
+                <div id="live-status-pill" class="bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                  <span id="live-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  <span id="live-status-text">LIVE AI</span>
+                </div>
+                <button onclick="resetScanner()" class="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/80 transition-colors" aria-label="Stop camera">
+                  <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+              </div>
+
+              <!-- Instant Live Result Banner -->
+              <div id="live-result-banner" onclick="openLastLiveResult()" class="hidden absolute bottom-20 left-3 right-3 z-10 rounded-2xl p-3.5 text-white shadow-2xl cursor-pointer transition-all active:scale-[0.98] border border-white/25">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="flex items-center gap-1.5">
+                    <span id="live-res-icon" class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">recycling</span>
+                    <span id="live-res-fraction" class="text-[10px] font-extrabold uppercase tracking-wider opacity-95">PLASTICS & METALS</span>
+                  </div>
+                  <span id="live-res-bin" class="text-[10px] font-extrabold uppercase bg-white/25 px-2 py-0.5 rounded-full">YELLOW</span>
+                </div>
+                <p id="live-res-item" class="font-extrabold text-base leading-tight">Plastic Bottle</p>
+                <p id="live-res-action" class="text-[11px] font-semibold opacity-90 mt-0.5 uppercase">CRUSH AND THROW IN YELLOW BIN</p>
+              </div>
+
+              <!-- Capture button (manual snapshot fallback) -->
+              <button onclick="capturePhoto()" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-14 h-14 bg-white rounded-full shadow-xl flex items-center justify-center active:scale-90 transition-transform border-4 border-primary/30" title="Snap photo">
+                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                  <span class="material-symbols-outlined text-white text-xl">photo_camera</span>
                 </div>
               </button>
             </div>
@@ -414,6 +439,9 @@
   };
 
   let cameraStream = null;
+  let liveSocket = null;
+  let liveInterval = null;
+  let lastLiveData = null;
 
   // ===== SCANNER STATE MANAGEMENT =====
   function showState(state) {
@@ -427,22 +455,115 @@
     showState('idle');
   }
 
-  // ===== CAMERA =====
+  function setLiveStatus(text, colorClass) {
+    document.getElementById('live-status-text').textContent = text;
+    const dot = document.getElementById('live-status-dot');
+    dot.className = `w-2 h-2 rounded-full ${colorClass}`;
+  }
+
+  // ===== CAMERA + LIVE VIDEO AI =====
   async function startCamera() {
     showState('camera');
+    document.getElementById('live-result-banner').classList.add('hidden');
+    lastLiveData = null;
+    setLiveStatus(currentLang === 'pl' ? 'Łączenie LIVE...' : 'Connecting LIVE...', 'bg-amber-400 animate-pulse');
+
     const video = document.getElementById('camera-video');
     try {
       cameraStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } }
       });
       video.srcObject = cameraStream;
+      startLiveStream(video);
     } catch (err) {
       showError(currentLang === 'pl' ? 'Nie można uzyskać dostępu do kamery. Sprawdź uprawnienia.' : 'Could not access camera. Check permissions.');
       showState('idle');
     }
   }
 
+  function startLiveStream(video) {
+    stopLiveStream();
+    const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    liveSocket = new WebSocket(`${wsProto}//${location.host}/ws/live-scan`);
+
+    liveSocket.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'ready') {
+        setLiveStatus(currentLang === 'pl' ? 'LIVE AI · Skanuję' : 'LIVE AI · Scanning', 'bg-emerald-400 animate-pulse');
+      } else if (msg.type === 'result' && msg.data) {
+        lastLiveData = msg.data;
+        renderLiveBanner(msg.data);
+      } else if (msg.type === 'timeout') {
+        setLiveStatus(currentLang === 'pl' ? 'Wstrzymano (60s)' : 'Paused (60s)', 'bg-amber-400');
+        stopLiveStream();
+      } else if (msg.type === 'error') {
+        setLiveStatus(currentLang === 'pl' ? 'Tryb zdjęcia' : 'Snapshot mode', 'bg-red-400');
+        stopLiveStream();
+      }
+    };
+
+    liveSocket.onerror = () => {
+      setLiveStatus(currentLang === 'pl' ? 'Tryb zdjęcia' : 'Snapshot mode', 'bg-amber-400');
+    };
+
+    const liveCanvas = document.createElement('canvas');
+    liveInterval = setInterval(() => {
+      if (!liveSocket || liveSocket.readyState !== WebSocket.OPEN) return;
+      if (!video.videoWidth || !video.videoHeight) return;
+
+      const targetW = 512;
+      const targetH = Math.round((video.videoHeight / video.videoWidth) * targetW);
+      liveCanvas.width = targetW;
+      liveCanvas.height = targetH;
+      liveCanvas.getContext('2d').drawImage(video, 0, 0, targetW, targetH);
+
+      const dataUrl = liveCanvas.toDataURL('image/jpeg', 0.7);
+      liveSocket.send(JSON.stringify({ type: 'frame', data: dataUrl }));
+    }, 1200);
+  }
+
+  function renderLiveBanner(data) {
+    const binColor = (data.bin_color || 'BLACK').toUpperCase().trim();
+    const style = STYLES[binColor] || STYLES['BLACK'];
+
+    const banner = document.getElementById('live-result-banner');
+    banner.style.backgroundColor = style.bg;
+    // Use dark text on yellow bin for crisp readability
+    banner.style.color = binColor === 'YELLOW' ? '#191c1d' : '#ffffff';
+    document.getElementById('live-res-icon').textContent = style.icon;
+    document.getElementById('live-res-fraction').textContent = data.fraction || style.label;
+    document.getElementById('live-res-bin').textContent = binColor;
+    document.getElementById('live-res-item').textContent = data.item_identified || 'Unknown';
+    document.getElementById('live-res-action').textContent = (data.action_required || '').toUpperCase();
+    banner.classList.remove('hidden');
+  }
+
+  function openLastLiveResult() {
+    if (lastLiveData) {
+      stopCamera();
+      showState('idle');
+      showResult(lastLiveData);
+    }
+  }
+
+  function stopLiveStream() {
+    if (liveInterval) {
+      clearInterval(liveInterval);
+      liveInterval = null;
+    }
+    if (liveSocket) {
+      try {
+        if (liveSocket.readyState === WebSocket.OPEN) {
+          liveSocket.send(JSON.stringify({ type: 'stop' }));
+        }
+        liveSocket.close();
+      } catch (e) {}
+      liveSocket = null;
+    }
+  }
+
   function stopCamera() {
+    stopLiveStream();
     if (cameraStream) {
       cameraStream.getTracks().forEach(t => t.stop());
       cameraStream = null;
