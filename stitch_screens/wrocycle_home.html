@@ -143,6 +143,36 @@
   /* FAB pulse */
   @keyframes fab-pulse { 0%,100% { box-shadow: 0 4px 20px rgba(0,77,39,0.3); } 50% { box-shadow: 0 4px 30px rgba(0,77,39,0.5); } }
   .fab-pulse { animation: fab-pulse 2s infinite ease-in-out; }
+
+  /* Typewriter cursor */
+  @keyframes blink-cursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .typewriter-cursor {
+    display: inline-block;
+    font-weight: 400;
+    margin-left: 2px;
+    animation: blink-cursor 0.85s infinite;
+  }
+
+  /* Smooth FAQ Accordion Animations */
+  details.faq-item {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  details.faq-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 77, 39, 0.06);
+    border-color: rgba(0, 77, 39, 0.28);
+  }
+  details.faq-item[open] {
+    border-color: rgba(0, 77, 39, 0.35);
+    box-shadow: 0 10px 28px rgba(0, 77, 39, 0.08);
+  }
+  @keyframes faq-open {
+    0% { opacity: 0; transform: translateY(-6px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  details.faq-item[open] .faq-answer {
+    animation: faq-open 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 </style>
 </head>
 <body class="bg-background text-on-surface antialiased">
@@ -158,6 +188,7 @@
       <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-0.5" href="/">Główna</a>
       <a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="/game">Gra</a>
       <a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="/blog">Blog</a>
+      <a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="#faq">FAQ</a>
     </nav>
     <div class="flex items-center gap-3">
       <div class="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
@@ -183,8 +214,9 @@
             <span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">camera_enhance</span>
             <span class="text-xs font-semibold" data-i18n="hero_badge">Eko-Skaner AI</span>
           </div>
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-on-surface leading-tight mb-4 sm:mb-6 tracking-tight" data-i18n="hero_title">
-            Nie wiesz gdzie wyrzucić? <span class="text-primary block sm:inline">Zeskanuj!</span>
+          <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-on-surface leading-tight mb-4 sm:mb-6 tracking-tight">
+            <span data-i18n="hero_prefix">Nie wiesz gdzie wyrzucić?</span>
+            <span class="block sm:inline text-primary"><span id="typewriter-word">Zeskanuj!</span><span class="typewriter-cursor">|</span></span>
           </h1>
           <p class="text-base sm:text-lg text-on-surface-variant mb-6 sm:mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed" data-i18n="hero_desc">
             Użyj aparatu, aby natychmiast rozpoznać rodzaj odpadu i przypisać go do właściwego kosza.
@@ -664,62 +696,62 @@
         </div>
 
         <div class="space-y-3">
-          <details class="group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden" open>
+          <details class="faq-item group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden" open>
             <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 cursor-pointer list-none font-bold text-sm sm:text-base text-on-surface hover:text-primary transition-colors">
               <span data-i18n="faq_q1">Gdzie wyrzucić tłusty karton po pizzy we Wrocławiu?</span>
-              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform duration-300">expand_more</span>
             </summary>
-            <div class="px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a1">
+            <div class="faq-answer px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a1">
               Tłusty lub zabrudzony resztkami jedzenia karton po pizzy należy wyrzucić do <strong>czarnego pojemnika (odpady zmieszane)</strong>. Do niebieskiego pojemnika na papier trafiają wyłącznie czyste i suche kartony.
             </div>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
+          <details class="faq-item group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
             <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 cursor-pointer list-none font-bold text-sm sm:text-base text-on-surface hover:text-primary transition-colors">
               <span data-i18n="faq_q2">Gdzie oddać elektrośmieci (baterie, ładowarki, zepsutą elektronikę)?</span>
-              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform duration-300">expand_more</span>
             </summary>
-            <div class="px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a2">
+            <div class="faq-answer px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a2">
               Zużyty sprzęt elektryczny i elektroniczny oddasz za darmo w punktach <strong>PSZOK</strong> we Wrocławiu: <strong>ul. Kazimierza Michalczyka 9</strong> oraz <strong>ul. Szwajcarska 15</strong> (Pn–Pt 8:00–18:00, Sob 8:00–16:00). Drobne elektrośmieci i baterie przyjmują też wybrane sklepy RTV (np. w Pasażu Grunwaldzkim).
             </div>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
+          <details class="faq-item group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
             <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 cursor-pointer list-none font-bold text-sm sm:text-base text-on-surface hover:text-primary transition-colors">
               <span data-i18n="faq_q3">Gdzie wyrzucić stare ubrania, tekstylia i buty we Wrocławiu?</span>
-              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform duration-300">expand_more</span>
             </summary>
-            <div class="px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a3">
+            <div class="faq-answer px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a3">
               Od stycznia 2025 r. odzieży i tekstyliów nie wolno wrzucać do zmieszanych. Oddaj je do <strong>PSZOK</strong> (Michalczyka 9 lub Szwajcarska 15), mobilnych pojazdów <strong>SZOT</strong> Ekosystemu lub kontenerów charytatywnych <strong>PCK</strong>.
             </div>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
+          <details class="faq-item group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
             <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 cursor-pointer list-none font-bold text-sm sm:text-base text-on-surface hover:text-primary transition-colors">
               <span data-i18n="faq_q4">Jak działa system kaucyjny (Kaucja) w Polsce?</span>
-              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform duration-300">expand_more</span>
             </summary>
-            <div class="px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a4">
+            <div class="faq-answer px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a4">
               Opakowań z symbolem kaucji (butelki PET do 3 l, puszki do 1 l, zwrotne butelki szklane do 1,5 l) <strong>nie należy zgniatać</strong>. Oddaj je w sklepie lub w butelkomacie, aby odzyskać kaucję.
             </div>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
+          <details class="faq-item group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
             <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 cursor-pointer list-none font-bold text-sm sm:text-base text-on-surface hover:text-primary transition-colors">
               <span data-i18n="faq_q5">Czy kubki po kawie na wynos i paragony idą do papieru?</span>
-              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform duration-300">expand_more</span>
             </summary>
-            <div class="px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a5">
+            <div class="faq-answer px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a5">
               Nie. Jednorazowe kubki po kawie (powlekane plastikiem) oraz paragony fiskalne (papier termiczny) wrzucaj do <strong>czarnego pojemnika (odpady zmieszane)</strong>.
             </div>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
+          <details class="faq-item group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden">
             <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 cursor-pointer list-none font-bold text-sm sm:text-base text-on-surface hover:text-primary transition-colors">
               <span data-i18n="faq_q6">Czy trzeba myć słoiki i opakowania przed wyrzuceniem?</span>
-              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform duration-300">expand_more</span>
             </summary>
-            <div class="px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a6">
+            <div class="faq-answer px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/10 pt-3" data-i18n="faq_a6">
               Nie — wystarczy dokładnie opróżnić opakowanie z resztek jedzenia, żeby nie marnować wody. Odkręć metalową zakrętkę (żółty kosz) i wrzuć słoik do zielonego pojemnika na szkło.
             </div>
           </details>
@@ -775,9 +807,9 @@
       <span class="material-symbols-outlined text-xl">article</span>
       <span class="text-[10px] font-medium">Blog</span>
     </a>
-    <a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant" href="#">
-      <span class="material-symbols-outlined text-xl">info</span>
-      <span class="text-[10px] font-medium">O nas</span>
+    <a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant" href="#faq">
+      <span class="material-symbols-outlined text-xl">help</span>
+      <span class="text-[10px] font-medium">FAQ</span>
     </a>
   </div>
 </nav>
@@ -1232,7 +1264,7 @@
   const i18n = {
     pl: {
       hero_badge: "Eko-Skaner AI",
-      hero_title: 'Nie wiesz gdzie wyrzucić? <span class="text-primary block sm:inline">Zeskanuj!</span>',
+      hero_prefix: "Nie wiesz gdzie wyrzucić?",
       hero_desc: "Użyj aparatu, aby natychmiast rozpoznać rodzaj odpadu i przypisać go do właściwego kosza.",
       btn_scanner: "Uruchom Skaner", btn_upload: "Prześlij Zdjęcie",
       idle_title: "Gotowy do skanowania", idle_desc: 'Kliknij "Uruchom Skaner" lub prześlij zdjęcie',
@@ -1279,7 +1311,7 @@
     },
     en: {
       hero_badge: "AI Eco-Scanner",
-      hero_title: 'Not sure where to throw? <span class="text-primary block sm:inline">Scan it!</span>',
+      hero_prefix: "Not sure where to throw?",
       hero_desc: "Use your camera to instantly identify the waste type and sort it into the right bin.",
       btn_scanner: "Launch Scanner", btn_upload: "Upload Photo",
       idle_title: "Ready to scan", idle_desc: 'Click "Launch Scanner" or upload a photo',
@@ -1340,6 +1372,45 @@
   }
 
   setLang(currentLang);
+
+  // ===== HERO TYPEWRITER ANIMATION =====
+  const TYPEWRITER_WORDS = {
+    pl: ["Zeskanuj!", "Posegreguj!", "Odbierz kaucję!"],
+    en: ["Scan it!", "Sort it!", "Claim Kaucja!"],
+  };
+  let twWordIdx = 0;
+  let twCharIdx = 0;
+  let twDeleting = false;
+  let twTimer = null;
+
+  function runTypewriter() {
+    const el = document.getElementById('typewriter-word');
+    if (!el) return;
+    const words = TYPEWRITER_WORDS[currentLang] || TYPEWRITER_WORDS.pl;
+    const word = words[twWordIdx % words.length];
+
+    if (!twDeleting) {
+      twCharIdx++;
+      el.textContent = word.slice(0, twCharIdx);
+      if (twCharIdx >= word.length) {
+        twDeleting = true;
+        twTimer = setTimeout(runTypewriter, 1800);
+        return;
+      }
+      twTimer = setTimeout(runTypewriter, 85);
+    } else {
+      twCharIdx--;
+      el.textContent = word.slice(0, twCharIdx);
+      if (twCharIdx <= 0) {
+        twDeleting = false;
+        twWordIdx = (twWordIdx + 1) % words.length;
+        twTimer = setTimeout(runTypewriter, 320);
+        return;
+      }
+      twTimer = setTimeout(runTypewriter, 45);
+    }
+  }
+  runTypewriter();
 
   // ===== GA4 CUSTOM EVENT HELPER =====
   function trackEvent(name, params) {
