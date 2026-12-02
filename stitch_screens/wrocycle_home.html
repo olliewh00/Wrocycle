@@ -701,7 +701,7 @@
   <section id="faq" class="py-10 sm:py-16 bg-surface">
     <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
       <div class="max-w-3xl mx-auto">
-        <div class="faq-reveal text-center mb-8 sm:mb-10">
+        <div class="faq-reveal text-center mb-6 sm:mb-8">
           <div class="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold mb-3">
             <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">help</span>
             <span>FAQ</span>
@@ -710,7 +710,25 @@
           <p class="text-sm sm:text-base text-on-surface-variant" data-i18n="faq_desc">Szybkie odpowiedzi zgodne z zasadami Ekosystem Wrocław.</p>
         </div>
 
-        <div class="space-y-3">
+        <!-- Live FAQ Search Bar (ESNcard-inspired, WroCycle Tailwind style) -->
+        <div class="faq-reveal relative mb-6">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-xl pointer-events-none">search</span>
+          <input
+            id="faq-search"
+            type="text"
+            oninput="filterFaq()"
+            data-i18n-placeholder="faq_search_ph"
+            placeholder="Wpisz pytanie (np. pizza, kaucja, PSZOK, ubrania)..."
+            class="w-full bg-white border border-outline-variant/40 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-2xl pl-12 pr-10 py-3.5 text-sm text-on-surface shadow-sm transition-all outline-none"
+          />
+          <button id="faq-search-clear" onclick="clearFaqSearch()" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-surface-container hover:bg-surface-variant flex items-center justify-center text-on-surface-variant transition-colors" aria-label="Clear">
+            <span class="material-symbols-outlined text-base">close</span>
+          </button>
+        </div>
+
+        <p id="faq-no-results" class="hidden text-center text-sm text-on-surface-variant py-6" data-i18n="faq_no_results">Brak pasujących pytań — spróbuj innego słowa lub użyj skanera AI powyżej.</p>
+
+        <div class="space-y-3" id="faq-list">
           <details class="faq-item group bg-white rounded-2xl border border-outline-variant/25 shadow-sm overflow-hidden" open>
             <summary class="flex items-center justify-between gap-4 p-4 sm:p-5 cursor-pointer list-none font-bold text-sm sm:text-base text-on-surface hover:text-primary transition-colors">
               <span data-i18n="faq_q1">Gdzie wyrzucić tłusty karton po pizzy we Wrocławiu?</span>
@@ -832,6 +850,22 @@
 
 <!-- Hidden canvas for camera capture -->
 <canvas id="capture-canvas" class="hidden"></canvas>
+
+<!-- ===== COOKIE & PRIVACY CONSENT BANNER ===== -->
+<div id="cookie-banner" class="hidden fixed bottom-16 md:bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-40">
+  <div class="bg-white/95 backdrop-blur-xl border border-outline-variant/30 rounded-2xl p-4 shadow-2xl">
+    <div class="flex items-start gap-2.5 mb-3">
+      <span class="material-symbols-outlined text-primary text-xl mt-0.5" style="font-variation-settings: 'FILL' 1;">cookie</span>
+      <p class="text-xs text-on-surface-variant leading-relaxed" data-i18n="cookie_text">
+        Używamy plików cookie (Google Analytics / Tag Manager) do ulepszania WroCycle. Twoje zdjęcia z gry nie zawierają danych GPS/EXIF.
+      </p>
+    </div>
+    <div class="flex items-center justify-end gap-2">
+      <button onclick="setCookieConsent('essential')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container transition-colors" data-i18n="cookie_essential">Tylko niezbędne</button>
+      <button onclick="setCookieConsent('all')" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 active:scale-95 transition-all" data-i18n="cookie_accept">Akceptuję</button>
+    </div>
+  </div>
+</div>
 
 <script>
   // ===== FRACTION STYLE MAP =====
@@ -1309,6 +1343,11 @@
       game_btn: "Uruchom Grę",
       faq_title: "Najczęstsze pytania o segregację we Wrocławiu",
       faq_desc: "Szybkie odpowiedzi zgodne z zasadami Ekosystem Wrocław.",
+      faq_search_ph: "Wpisz pytanie (np. pizza, kaucja, PSZOK, ubrania)...",
+      faq_no_results: "Brak pasujących pytań — spróbuj innego słowa lub użyj skanera AI powyżej.",
+      cookie_text: "Używamy plików cookie (Google Analytics / Tag Manager) do ulepszania WroCycle. Twoje zdjęcia z gry nie zawierają danych GPS/EXIF.",
+      cookie_essential: "Tylko niezbędne",
+      cookie_accept: "Akceptuję",
       faq_q1: "Gdzie wyrzucić tłusty karton po pizzy we Wrocławiu?",
       faq_a1: "Tłusty lub zabrudzony resztkami jedzenia karton po pizzy należy wyrzucić do <strong>czarnego pojemnika (odpady zmieszane)</strong>. Do niebieskiego pojemnika na papier trafiają wyłącznie czyste i suche kartony.",
       faq_q2: "Gdzie oddać elektrośmieci (baterie, ładowarki, zepsutą elektronikę)?",
@@ -1356,6 +1395,11 @@
       game_btn: "Launch Game",
       faq_title: "Wrocław Waste Sorting FAQ",
       faq_desc: "Quick answers aligned with Ekosystem Wrocław municipal rules.",
+      faq_search_ph: "Type your question (e.g. pizza, kaucja, PSZOK, clothes)...",
+      faq_no_results: "No matching questions — try another keyword or use the AI scanner above.",
+      cookie_text: "We use cookies (Google Analytics / Tag Manager) to improve WroCycle. Community game photos contain zero GPS/EXIF data.",
+      cookie_essential: "Essential only",
+      cookie_accept: "Accept",
       faq_q1: "Where do greasy pizza boxes go in Wrocław?",
       faq_a1: "Greasy or food-stained pizza boxes must go in the <strong>black bin (mixed waste)</strong>. Only clean, dry cardboard belongs in the blue paper bin.",
       faq_q2: "Where can I drop off e-waste (batteries, chargers, broken electronics) in Wrocław?",
@@ -1467,6 +1511,51 @@
     faqRevealEls.forEach(el => faqObserver.observe(el));
   } else {
     revealFaqNow();
+  }
+
+  // ===== LIVE FAQ SEARCH FILTER =====
+  function filterFaq() {
+    const input = document.getElementById('faq-search');
+    const clearBtn = document.getElementById('faq-search-clear');
+    const emptyMsg = document.getElementById('faq-no-results');
+    const q = (input.value || '').trim().toLowerCase();
+
+    clearBtn.classList.toggle('hidden', !q);
+    revealFaqNow();
+
+    let visibleCount = 0;
+    document.querySelectorAll('#faq-list details.faq-item').forEach(item => {
+      const text = item.textContent.toLowerCase();
+      const match = !q || text.includes(q);
+      item.classList.toggle('hidden', !match);
+      if (match) {
+        visibleCount++;
+        if (q) item.open = true;
+      }
+    });
+    emptyMsg.classList.toggle('hidden', visibleCount > 0);
+  }
+
+  function clearFaqSearch() {
+    const input = document.getElementById('faq-search');
+    input.value = '';
+    filterFaq();
+    input.focus();
+  }
+
+  // ===== COOKIE CONSENT BANNER =====
+  function setCookieConsent(choice) {
+    localStorage.setItem('wrocycle_cookie_consent', choice);
+    document.getElementById('cookie-banner').classList.add('hidden');
+    if (choice === 'all') {
+      trackEvent('cookie_consent_accepted', { level: 'all' });
+    }
+  }
+
+  if (!localStorage.getItem('wrocycle_cookie_consent')) {
+    setTimeout(() => {
+      document.getElementById('cookie-banner').classList.remove('hidden');
+    }, 900);
   }
 
   // Header shadow on scroll
