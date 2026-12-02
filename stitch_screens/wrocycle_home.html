@@ -384,17 +384,17 @@
     </div>
   </section>
 
-  <!-- ===== WROCŁAW E-RECYCLING MAP ===== -->
+  <!-- ===== WROCŁAW SPECIAL WASTE & RECYCLING MAP ===== -->
   <section id="ewaste-map" class="py-10 sm:py-16 bg-surface-container-low/60 border-y border-outline-variant/15">
     <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 sm:mb-6">
         <div>
           <div class="inline-flex items-center gap-1.5 bg-error/10 text-error px-3 py-1 rounded-full text-xs font-bold mb-3">
-            <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">battery_charging_full</span>
-            <span data-i18n="ewaste_badge">Elektrośmieci &amp; PSZOK</span>
+            <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">recycling</span>
+            <span data-i18n="ewaste_badge">Elektrośmieci · Ubrania · PSZOK</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-on-surface mb-1.5" data-i18n="ewaste_title">Najbliższy punkt E-Recyklingu we Wrocławiu</h2>
-          <p class="text-sm sm:text-base text-on-surface-variant max-w-2xl" data-i18n="ewaste_desc">Oddaj zepsutą elektronikę, kable, ładowarki i baterie za darmo w miejskich punktach PSZOK.</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-on-surface mb-1.5" data-i18n="ewaste_title">Gdzie oddać elektrośmieci, ubrania i inne odpady?</h2>
+          <p class="text-sm sm:text-base text-on-surface-variant max-w-2xl" data-i18n="ewaste_desc">Znajdź najbliższy punkt PSZOK, zbiórkę ubrań i tekstyliów (zakaz w zmieszanych od 2025!), aptekę na leki lub kontener na gabaryty we Wrocławiu.</p>
         </div>
         <div class="flex flex-wrap gap-2.5">
           <button onclick="findNearestEwaste()" class="bg-primary text-on-primary px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2 hover:opacity-90 active:scale-[0.97] transition-all shadow-sm">
@@ -406,6 +406,15 @@
             <span data-i18n="ewaste_open_gmaps">Otwórz w Google Maps</span>
           </a>
         </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex gap-2 overflow-x-auto pb-3 mb-4 no-scrollbar">
+        <button onclick="filterMapCategory('all')" id="map-tab-all" class="map-tab px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-primary text-on-primary shadow-sm transition-all" data-i18n="map_tab_all">Wszystkie</button>
+        <button onclick="filterMapCategory('ewaste')" id="map-tab-ewaste" class="map-tab px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white text-on-surface border border-outline-variant/40 hover:border-primary transition-all" data-i18n="map_tab_ewaste">⚡ Elektrośmieci</button>
+        <button onclick="filterMapCategory('clothes')" id="map-tab-clothes" class="map-tab px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white text-on-surface border border-outline-variant/40 hover:border-primary transition-all" data-i18n="map_tab_clothes">👕 Ubrania &amp; Tekstylia</button>
+        <button onclick="filterMapCategory('medicines')" id="map-tab-medicines" class="map-tab px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white text-on-surface border border-outline-variant/40 hover:border-primary transition-all" data-i18n="map_tab_medicines">💊 Leki (Apteki)</button>
+        <button onclick="filterMapCategory('bulky')" id="map-tab-bulky" class="map-tab px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white text-on-surface border border-outline-variant/40 hover:border-primary transition-all" data-i18n="map_tab_bulky">🛋️ Gabaryty &amp; Inne</button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
@@ -432,8 +441,8 @@
 
         <!-- Pin Cards List -->
         <div class="lg:col-span-5 flex flex-col gap-3" id="ewaste-pins-list">
-          <!-- Pin 1: PSZOK Michalczyka -->
-          <div onclick="selectEwastePin(0)" id="ewaste-pin-0" class="bg-white rounded-2xl p-4 border-2 border-primary/30 shadow-sm cursor-pointer transition-all hover:border-primary">
+          <!-- Pin 0: PSZOK Michalczyka -->
+          <div onclick="selectEwastePin(0)" id="ewaste-pin-0" data-categories="all,ewaste,clothes,medicines,bulky" class="bg-white rounded-2xl p-4 border-2 border-primary/30 shadow-sm cursor-pointer transition-all hover:border-primary">
             <div class="flex items-start justify-between gap-2 mb-1">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">location_on</span>
@@ -441,7 +450,13 @@
               </div>
               <span class="bg-waste-green/15 text-waste-green text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase" data-i18n="status_open">Czynny</span>
             </div>
-            <p class="text-xs text-on-surface-variant ml-7 mb-2">ul. Kazimierza Michalczyka 9, 53-633 Wrocław</p>
+            <p class="text-xs text-on-surface-variant ml-7 mb-1.5">ul. Kazimierza Michalczyka 9, 53-633 Wrocław</p>
+            <div class="flex flex-wrap gap-1 ml-7 mb-2">
+              <span class="bg-surface-container text-[10px] font-semibold px-2 py-0.5 rounded-full">⚡ Elektro</span>
+              <span class="bg-surface-container text-[10px] font-semibold px-2 py-0.5 rounded-full">👕 Ubrania</span>
+              <span class="bg-surface-container text-[10px] font-semibold px-2 py-0.5 rounded-full">💊 Leki</span>
+              <span class="bg-surface-container text-[10px] font-semibold px-2 py-0.5 rounded-full">🛋️ Gabaryty</span>
+            </div>
             <div class="flex items-center justify-between ml-7 text-[11px] text-on-surface-variant">
               <span>🕒 Pn–Pt 8:00–18:00 · Sob 8:00–16:00</span>
               <a href="https://www.google.com/maps/search/?api=1&query=PSZOK+ul.+Kazimierza+Michalczyka+9+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
@@ -450,8 +465,8 @@
             </div>
           </div>
 
-          <!-- Pin 2: PSZOK Szwajcarska -->
-          <div onclick="selectEwastePin(1)" id="ewaste-pin-1" class="bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary">
+          <!-- Pin 1: PSZOK Szwajcarska -->
+          <div onclick="selectEwastePin(1)" id="ewaste-pin-1" data-categories="all,ewaste,clothes,bulky" class="bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary">
             <div class="flex items-start justify-between gap-2 mb-1">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">location_on</span>
@@ -459,7 +474,12 @@
               </div>
               <span class="bg-waste-green/15 text-waste-green text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase" data-i18n="status_open">Czynny</span>
             </div>
-            <p class="text-xs text-on-surface-variant ml-7 mb-2">ul. Szwajcarska 15, 54-405 Wrocław</p>
+            <p class="text-xs text-on-surface-variant ml-7 mb-1.5">ul. Szwajcarska 15, 54-405 Wrocław</p>
+            <div class="flex flex-wrap gap-1 ml-7 mb-2">
+              <span class="bg-surface-container text-[10px] font-semibold px-2 py-0.5 rounded-full">⚡ Elektro</span>
+              <span class="bg-surface-container text-[10px] font-semibold px-2 py-0.5 rounded-full">👕 Ubrania</span>
+              <span class="bg-surface-container text-[10px] font-semibold px-2 py-0.5 rounded-full">🛋️ Gabaryty</span>
+            </div>
             <div class="flex items-center justify-between ml-7 text-[11px] text-on-surface-variant">
               <span>🕒 Pn–Pt 8:00–18:00 · Sob 8:00–16:00</span>
               <a href="https://www.google.com/maps/search/?api=1&query=PSZOK+ul.+Szwajcarska+15+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
@@ -468,8 +488,8 @@
             </div>
           </div>
 
-          <!-- Pin 3: Pasaż Grunwaldzki (Near PWr Dorms) -->
-          <div onclick="selectEwastePin(2)" id="ewaste-pin-2" class="bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary">
+          <!-- Pin 2: Pasaż Grunwaldzki (Near PWr Dorms) -->
+          <div onclick="selectEwastePin(2)" id="ewaste-pin-2" data-categories="all,ewaste" class="bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary">
             <div class="flex items-start justify-between gap-2 mb-1">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-secondary text-xl" style="font-variation-settings: 'FILL' 1;">battery_charging_full</span>
@@ -486,8 +506,48 @@
             </div>
           </div>
 
-          <!-- Pin 4: PSZOK Janowska (Temp Closed) -->
-          <div onclick="selectEwastePin(3)" id="ewaste-pin-3" class="bg-white/75 rounded-2xl p-4 border border-outline-variant/20 shadow-sm cursor-pointer transition-all hover:border-outline">
+          <!-- Pin 3: Clothes / Textiles (SZOT & PCK Bins) -->
+          <div onclick="selectEwastePin(3)" id="ewaste-pin-3" data-categories="all,clothes" class="bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-waste-brown text-xl" style="font-variation-settings: 'FILL' 1;">checkroom</span>
+                <h3 class="font-bold text-sm sm:text-base text-on-surface" data-i18n="pin_clothes_title">Odzież &amp; Tekstylia (SZOT / PCK)</h3>
+              </div>
+              <span class="bg-waste-brown/15 text-waste-brown text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase" data-i18n="status_clothes">Ubrania &amp; Buty</span>
+            </div>
+            <p class="text-xs text-on-surface-variant ml-7 mb-2" data-i18n="pin_clothes_desc">Mobilne auta SZOT Ekosystemu (do 2 worków) lub kontenery charytatywne PCK we Wrocławiu.</p>
+            <div class="flex items-center justify-between ml-7 text-[11px] text-on-surface-variant">
+              <a href="https://ekosystem.wroc.pl" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
+                Harmonogram SZOT <span class="material-symbols-outlined text-xs">open_in_new</span>
+              </a>
+              <a href="https://www.google.com/maps/search/kontenery+PCK+odzie%C5%BC+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
+                Maps (PCK) <span class="material-symbols-outlined text-xs">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Pin 4: Pharmacies for Expired Medicines -->
+          <div onclick="selectEwastePin(4)" id="ewaste-pin-4" data-categories="all,medicines" class="bg-white rounded-2xl p-4 border border-outline-variant/25 shadow-sm cursor-pointer transition-all hover:border-primary">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-error text-xl" style="font-variation-settings: 'FILL' 1;">medication</span>
+                <h3 class="font-bold text-sm sm:text-base text-on-surface" data-i18n="pin_meds_title">Apteki — Przeterminowane Leki</h3>
+              </div>
+              <span class="bg-error/10 text-error text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">140+ punktów</span>
+            </div>
+            <p class="text-xs text-on-surface-variant ml-7 mb-2" data-i18n="pin_meds_desc">Blistry, syropy i maści (bez kartoników — pudełka do niebieskiego kosza).</p>
+            <div class="flex items-center justify-between ml-7 text-[11px] text-on-surface-variant">
+              <a href="https://mapa.ekosystem.wroc.pl" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
+                Mapa Ekosystem <span class="material-symbols-outlined text-xs">open_in_new</span>
+              </a>
+              <a href="https://www.google.com/maps/search/apteka+Wroc%C5%82aw" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary font-bold hover:underline inline-flex items-center gap-0.5">
+                Maps <span class="material-symbols-outlined text-xs">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Pin 5: PSZOK Janowska (Temp Closed) -->
+          <div onclick="selectEwastePin(5)" id="ewaste-pin-5" data-categories="all,ewaste,clothes,bulky" class="bg-white/75 rounded-2xl p-4 border border-outline-variant/20 shadow-sm cursor-pointer transition-all hover:border-outline">
             <div class="flex items-start justify-between gap-2 mb-1">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-on-surface-variant text-xl">location_off</span>
@@ -900,7 +960,7 @@
     document.getElementById('error-toast').classList.add('hidden');
   }
 
-  // ===== E-WASTE MAP PINS (WROCŁAW) =====
+  // ===== SPECIAL WASTE MAP PINS (WROCŁAW) =====
   const EWASTE_PINS = [
     {
       name: 'PSZOK Michalczyka',
@@ -921,12 +981,63 @@
       lat: 51.1119, lng: 17.0598, active: true,
     },
     {
+      name: 'Odzież & Tekstylia (SZOT / PCK)',
+      address: 'Wrocław — kontenery PCK & punkty SZOT',
+      query: 'kontenery+PCK+odzie%C5%BC+Wroc%C5%82aw',
+      lat: 51.1095, lng: 17.0326, active: true,
+    },
+    {
+      name: 'Apteki — Przeterminowane Leki',
+      address: 'Wrocław — 140+ aptek z pojemnikami',
+      query: 'apteka+Wroc%C5%82aw',
+      lat: 51.1102, lng: 17.0540, active: true,
+    },
+    {
       name: 'PSZOK Janowska (Nieczynny)',
       address: 'ul. Janowska 51, 54-067 Wrocław',
       query: 'PSZOK+ul.+Janowska+51+Wroc%C5%82aw',
       lat: 51.1605, lng: 16.9295, active: false,
     },
   ];
+
+  const CATEGORY_MAP_QUERIES = {
+    all: 'PSZOK+Wroc%C5%82aw',
+    ewaste: 'PSZOK+elektro%C5%9Bmieci+Wroc%C5%82aw',
+    clothes: 'kontenery+PCK+odzie%C5%BC+Wroc%C5%82aw',
+    medicines: 'apteka+Wroc%C5%82aw',
+    bulky: 'PSZOK+Wroc%C5%82aw',
+  };
+
+  function filterMapCategory(cat) {
+    // Update tab pill styles
+    ['all', 'ewaste', 'clothes', 'medicines', 'bulky'].forEach(c => {
+      const tab = document.getElementById(`map-tab-${c}`);
+      if (!tab) return;
+      tab.className = c === cat
+        ? 'map-tab px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-primary text-on-primary shadow-sm transition-all'
+        : 'map-tab px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white text-on-surface border border-outline-variant/40 hover:border-primary transition-all';
+    });
+
+    // Show/hide pin cards matching category
+    let firstVisibleIdx = null;
+    EWASTE_PINS.forEach((_, i) => {
+      const card = document.getElementById(`ewaste-pin-${i}`);
+      if (!card) return;
+      const cats = (card.getAttribute('data-categories') || 'all').split(',');
+      const match = cats.includes(cat);
+      card.classList.toggle('hidden', !match);
+      if (match && firstVisibleIdx === null) firstVisibleIdx = i;
+    });
+
+    const q = CATEGORY_MAP_QUERIES[cat] || CATEGORY_MAP_QUERIES.all;
+    document.getElementById('ewaste-map-iframe').src =
+      `https://maps.google.com/maps?q=${q}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+    document.getElementById('ewaste-gmaps-all').href =
+      `https://www.google.com/maps/search/${q}`;
+    if (firstVisibleIdx !== null && cat !== 'all') {
+      selectEwastePin(firstVisibleIdx);
+    }
+  }
 
   function selectEwastePin(idx) {
     const pin = EWASTE_PINS[idx];
@@ -992,12 +1103,18 @@
       privacy_body: "<p><strong>1. Administrator:</strong> Projekt edukacyjny WroCycle (Politechnika Wrocławska / akademiki).</p><p><strong>2. Cel i podstawa (art. 6 ust. 1 lit. a RODO):</strong> Wyświetlanie dobrowolnie przesłanych zdjęć odpadów w grze edukacyjnej wyłącznie na podstawie Twojej wyraźnej zgody.</p><p><strong>3. Minimalizacja danych (art. 5 i 25 RODO):</strong> Przed zapisem serwer automatycznie usuwa wszystkie metadane EXIF/GPS oraz odrzuca zdjęcia zawierające twarze, osoby lub dane osobowe.</p><p><strong>4. Prawa użytkownika (art. 17 RODO &amp; DSA):</strong> Możesz w dowolnym momencie zgłosić lub usunąć zdjęcie przyciskiem <em>Zgłoś</em> bezpośrednio na karcie w grze.</p>",
       error_title: "Błąd",
       pillars_title: "Pięć Filarów Segregacji", pillars_desc: "Poznaj zasady sortowania odpadów w Polsce.",
-      ewaste_badge: "Elektrośmieci & PSZOK",
-      ewaste_title: "Najbliższy punkt E-Recyklingu we Wrocławiu",
-      ewaste_desc: "Oddaj zepsutą elektronikę, kable, ładowarki i baterie za darmo w miejskich punktach PSZOK.",
+      ewaste_badge: "Elektrośmieci · Ubrania · PSZOK",
+      ewaste_title: "Gdzie oddać elektrośmieci, ubrania i inne odpady?",
+      ewaste_desc: "Znajdź najbliższy punkt PSZOK, zbiórkę ubrań i tekstyliów (zakaz w zmieszanych od 2025!), aptekę na leki lub kontener na gabaryty we Wrocławiu.",
       ewaste_nearest_btn: "Znajdź najbliższy",
       ewaste_open_gmaps: "Otwórz w Google Maps",
       ewaste_directions: "Nawiguj",
+      map_tab_all: "Wszystkie", map_tab_ewaste: "⚡ Elektrośmieci", map_tab_clothes: "👕 Ubrania &amp; Tekstylia", map_tab_medicines: "💊 Leki (Apteki)", map_tab_bulky: "🛋️ Gabaryty &amp; Inne",
+      pin_clothes_title: "Odzież &amp; Tekstylia (SZOT / PCK)",
+      pin_clothes_desc: "Mobilne auta SZOT Ekosystemu (do 2 worków) lub kontenery charytatywne PCK we Wrocławiu.",
+      status_clothes: "Ubrania &amp; Buty",
+      pin_meds_title: "Apteki — Przeterminowane Leki",
+      pin_meds_desc: "Blistry, syropy i maści (bez kartoników — pudełka do niebieskiego kosza).",
       status_open: "Czynny", status_small: "Małe E-odpady", status_closed: "Czasowo nieczynny",
       janowska_note: "Modernizacja placu — skorzystaj z Michalczyka lub Szwajcarskiej.",
       game_title: "Graj i Ucz się!", game_desc: "Sprawdź swoją wiedzę w naszej grze edukacyjnej. Przeciągnij odpad do odpowiedniego kosza!",
@@ -1019,12 +1136,18 @@
       privacy_body: "<p><strong>1. Controller:</strong> WroCycle educational project (Wrocław dormitories).</p><p><strong>2. Purpose &amp; Legal Basis (Art. 6(1)(a) GDPR):</strong> Displaying voluntarily submitted waste photos in the educational game solely based on your explicit opt-in consent.</p><p><strong>3. Data Minimization (Art. 5 &amp; 25 GDPR):</strong> Before saving, the server strips all EXIF/GPS metadata and rejects photos containing faces, people, or personal data.</p><p><strong>4. User Rights (Art. 17 GDPR &amp; EU DSA):</strong> You can report or remove any photo at any time using the <em>Report</em> button directly on the game card.</p>",
       error_title: "Error",
       pillars_title: "Five Pillars of Sorting", pillars_desc: "Learn the waste sorting rules in Poland.",
-      ewaste_badge: "E-Waste & PSZOK",
-      ewaste_title: "Nearest E-Recycling Drop-Off in Wrocław",
-      ewaste_desc: "Drop off broken electronics, cables, chargers, and batteries for free at municipal PSZOK points.",
+      ewaste_badge: "E-Waste · Clothes · PSZOK",
+      ewaste_title: "Where to Drop E-Waste, Clothes &amp; Special Items",
+      ewaste_desc: "Find the nearest Wrocław PSZOK, clothes &amp; textile drop-off (banned from mixed bins since 2025!), pharmacy for medicines, or bulky waste point.",
       ewaste_nearest_btn: "Find Nearest",
       ewaste_open_gmaps: "Open in Google Maps",
       ewaste_directions: "Directions",
+      map_tab_all: "All", map_tab_ewaste: "⚡ E-Waste", map_tab_clothes: "👕 Clothes &amp; Textiles", map_tab_medicines: "💊 Medicines", map_tab_bulky: "🛋️ Bulky &amp; Other",
+      pin_clothes_title: "Clothes &amp; Textiles (SZOT / PCK)",
+      pin_clothes_desc: "Ekosystem SZOT mobile textile vans (up to 2 bags) or charity PCK bins across Wrocław.",
+      status_clothes: "Clothes &amp; Shoes",
+      pin_meds_title: "Pharmacies — Expired Medicines",
+      pin_meds_desc: "Blister packs, syrups &amp; ointments (remove paper boxes — put boxes in blue bin).",
       status_open: "Open", status_small: "Small E-Waste", status_closed: "Temp. Closed",
       janowska_note: "Site under renovation — use Michalczyka or Szwajcarska instead.",
       game_title: "Play & Learn!", game_desc: "Test your knowledge in our educational game. Swipe waste to the right bin!",
