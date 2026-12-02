@@ -173,6 +173,17 @@
   details.faq-item[open] .faq-answer {
     animation: faq-open 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
+
+  /* Scroll-triggered slide-in animation for FAQ */
+  .faq-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .faq-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
 </style>
 </head>
 <body class="bg-background text-on-surface antialiased">
@@ -190,7 +201,11 @@
       <a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="/blog">Blog</a>
       <a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="#faq">FAQ</a>
     </nav>
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <a href="#faq" onclick="revealFaqNow()" class="inline-flex items-center gap-1 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold px-2.5 py-1 rounded-full transition-colors">
+        <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">help</span>
+        <span>FAQ</span>
+      </a>
       <div class="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
         <button id="lang-pl" onclick="setLang('pl')" class="text-primary font-bold px-1.5 py-0.5 rounded bg-primary/10">PL</button>
         <span class="opacity-30">|</span>
@@ -686,7 +701,7 @@
   <section id="faq" class="py-10 sm:py-16 bg-surface">
     <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
       <div class="max-w-3xl mx-auto">
-        <div class="text-center mb-8 sm:mb-10">
+        <div class="faq-reveal text-center mb-8 sm:mb-10">
           <div class="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold mb-3">
             <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">help</span>
             <span>FAQ</span>
@@ -1425,6 +1440,34 @@
       if (el.open) trackEvent('faq_opened', { question_index: idx + 1 });
     });
   });
+
+  // ===== FAQ SCROLL SLIDE-IN ANIMATION =====
+  const faqRevealEls = [];
+  const faqHeader = document.querySelector('#faq .faq-reveal');
+  if (faqHeader) faqRevealEls.push(faqHeader);
+  document.querySelectorAll('#faq details.faq-item').forEach((el, idx) => {
+    el.classList.add('faq-reveal');
+    el.style.transitionDelay = `${Math.min(idx * 80, 400)}ms`;
+    faqRevealEls.push(el);
+  });
+
+  function revealFaqNow() {
+    faqRevealEls.forEach(el => el.classList.add('is-visible'));
+  }
+
+  if ('IntersectionObserver' in window) {
+    const faqObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    faqRevealEls.forEach(el => faqObserver.observe(el));
+  } else {
+    revealFaqNow();
+  }
 
   // Header shadow on scroll
   window.addEventListener('scroll', () => { document.querySelector('header').classList.toggle('shadow-md', window.scrollY > 10); });
