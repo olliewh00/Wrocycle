@@ -248,28 +248,35 @@
         <!-- Real Photo Container -->
         <div class="flex-1 min-h-0 bg-gradient-to-b from-gray-50 to-white p-2 sm:p-2.5 flex items-center justify-center relative overflow-hidden">
           <div class="w-full h-full rounded-2xl bg-white shadow-inner flex items-center justify-center p-1.5 border border-outline-variant/15 overflow-hidden relative">
-            <img id="trash-image" alt="Waste item photo" class="w-full h-full object-contain rounded-xl" src="assets/waste/plastic_bottle.jpg"/>
+            <img id="trash-image" alt="Waste item photo" class="hidden w-full h-full object-contain rounded-xl" src=""/>
+            <!-- Empty state when no user photos exist yet -->
+            <div id="empty-game-state" class="flex flex-col items-center justify-center text-center p-3 gap-2">
+              <span class="material-symbols-outlined text-4xl text-primary/40">photo_camera</span>
+              <p class="text-xs font-bold text-on-surface leading-snug">Brak zdjęć w grze / No photos yet</p>
+              <p class="text-[10px] text-on-surface-variant leading-tight">Zeskanuj odpad i dodaj pierwsze zdjęcie!</p>
+              <a href="/" class="mt-1 bg-primary text-on-primary text-[10px] font-bold px-3 py-1.5 rounded-full hover:opacity-90 active:scale-95 transition-all">Skanuj / Scan</a>
+            </div>
             <!-- Report button for community photos (RODO Art. 17 / EU DSA) -->
             <button id="report-btn" onclick="event.stopPropagation(); reportCurrentPhoto();" class="hidden absolute top-1.5 left-1.5 z-20 bg-error/90 hover:bg-error text-white px-2 py-0.5 rounded text-[8px] font-bold shadow-sm flex items-center gap-0.5 active:scale-95" title="Zgłoś / Report photo">
               <span class="material-symbols-outlined text-[10px]">flag</span>
               <span>Zgłoś</span>
             </button>
             <!-- Category badge hint -->
-            <div id="item-tag" class="absolute top-1.5 right-1.5 bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded text-[7.5px] sm:text-[8.5px] font-bold text-white shadow-sm flex items-center gap-0.5">
+            <div id="item-tag" class="hidden absolute top-1.5 right-1.5 bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded text-[7.5px] sm:text-[8.5px] font-bold text-white shadow-sm flex items-center gap-0.5">
               <span class="material-symbols-outlined text-[9px]">help_outline</span>
-              <span id="item-tag-text">Gdzie wyrzucić?</span>
+              <span id="item-tag-text">Community</span>
             </div>
           </div>
         </div>
 
         <!-- Name, Subtitle & Educational Polish Clue -->
         <div class="h-22 sm:h-26 flex flex-col justify-center px-3 bg-white border-t border-surface-variant/30 text-center">
-          <span class="font-extrabold text-xs sm:text-sm text-on-surface leading-tight truncate" id="trash-name-pl">Plastikowa butelka PET</span>
-          <span class="text-[10px] sm:text-xs text-on-surface-variant/70 italic leading-none mt-0.5 truncate" id="trash-name-en">Plastic bottle</span>
+          <span class="font-extrabold text-xs sm:text-sm text-on-surface leading-tight truncate" id="trash-name-pl">Oczekiwanie na zdjęcia...</span>
+          <span class="text-[10px] sm:text-xs text-on-surface-variant/70 italic leading-none mt-0.5 truncate" id="trash-name-en">Waiting for user photos</span>
           <!-- Helpful educational clue for students -->
           <div class="mt-1 flex items-center justify-center">
             <span class="text-[8.5px] sm:text-[9.5px] text-primary font-semibold bg-primary/10 px-2 py-0.5 rounded-full truncate max-w-[180px] sm:max-w-[210px]" id="trash-hint">
-              Zgnieć i odkręć korek
+              Dodaj zdjęcie ze skanera
             </span>
           </div>
           <!-- Progress dots -->
@@ -399,89 +406,8 @@
     icon.textContent = audioEnabled ? 'volume_up' : 'volume_off';
   }
 
-  // ===== 10 VERIFIED WASTE ITEMS WITH REAL PHOTOS & EDUCATIONAL HINTS =====
-  const wasteItems = [
-    {
-      namePl: "Plastikowa butelka PET",
-      nameEn: "Plastic PET bottle",
-      category: "up",
-      hint: "Zgnieć i odkręć korek / Crush & uncap",
-      img: "assets/waste/plastic_bottle.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1591872203534-278fc084969e?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Puszka po napoju",
-      nameEn: "Aluminum soda can",
-      category: "up",
-      hint: "Opróżnij i zgnieć / Empty & crush",
-      img: "assets/waste/soda_can.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Karton po mleku / soku",
-      nameEn: "Milk / beverage carton",
-      category: "up",
-      hint: "Tetrapak: tworzywo + metal + papier",
-      img: "assets/waste/milk_carton.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1550989460-0adf9ea622e2?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Szklana butelka",
-      nameEn: "Glass bottle",
-      category: "left",
-      hint: "Nie tłucz! Zdejmij metalowy kapsel",
-      img: "assets/waste/glass_bottle.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Słoik po dżemie",
-      nameEn: "Glass food jar",
-      category: "left",
-      hint: "Opróżnij; wieczko do żółtego kosza",
-      img: "assets/waste/jam_jar.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1587393855524-087f83d95bc9?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Stara gazeta / Czasopismo",
-      nameEn: "Newspaper / Magazine",
-      category: "down",
-      hint: "Suchy i czysty papier / Clean & dry",
-      img: "assets/waste/newspaper.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Pudełko tekturowe",
-      nameEn: "Cardboard box",
-      category: "down",
-      hint: "Rozłóż karton na płasko / Flatten box",
-      img: "assets/waste/cardboard_box.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Torba papierowa",
-      nameEn: "Paper shopping bag",
-      category: "down",
-      hint: "Czysta, bez tłustych plam / Not greasy",
-      img: "assets/waste/paper_bag.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Zabrudzona serwetka",
-      nameEn: "Greasy napkin / tissue",
-      category: "right",
-      hint: "Tłusty papier NIE nadaje się do recyklingu!",
-      img: "assets/waste/dirty_napkin.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1584556812952-905ffd0c611a?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      namePl: "Potłuczony kubek ceramiczny",
-      nameEn: "Broken ceramic mug",
-      category: "right",
-      hint: "Ceramika/porcelana to NIE szkło!",
-      img: "assets/waste/broken_mug.jpg",
-      fallbackImg: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800&auto=format&fit=crop"
-    }
-  ];
+  // ===== USER-SUBMITTED WASTE ITEMS ONLY (NO TEMPLATE PHOTOS) =====
+  const wasteItems = [];
 
   // ===== GAME STATE =====
   const card = document.getElementById('game-card');
@@ -525,16 +451,39 @@
     });
   }
 
-  // Update card with current item
+  // Update card with current item (or show empty state if no user photos yet)
   function updateCard() {
+    const emptyState = document.getElementById('empty-game-state');
+    const reportBtn = document.getElementById('report-btn');
+    const itemTag = document.getElementById('item-tag');
+    const tagText = document.getElementById('item-tag-text');
+
+    if (wasteItems.length === 0) {
+      trashImage.classList.add('hidden');
+      emptyState.classList.remove('hidden');
+      reportBtn.classList.add('hidden');
+      itemTag.classList.add('hidden');
+      trashNamePl.textContent = 'Brak zdjęć w grze';
+      trashNameEn.textContent = 'No photos in the game yet';
+      trashHint.textContent = 'Zeskanuj odpad i dodaj pierwsze zdjęcie';
+      card.style.transform = 'translate(0, 0) rotate(0deg)';
+      card.style.opacity = '1';
+      overlay.style.opacity = '0';
+      buildDots();
+      cardLocked = false;
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    trashImage.classList.remove('hidden');
+    itemTag.classList.remove('hidden');
+
     const item = wasteItems[currentItemIndex];
     trashNamePl.textContent = item.namePl;
     trashNameEn.textContent = item.nameEn;
-    trashHint.textContent = item.hint || (item.community ? 'Zdjęcie społeczności / Community photo' : '');
+    trashHint.textContent = item.hint || 'Zdjęcie społeczności / Community photo';
     trashImage.src = item.img;
 
-    const reportBtn = document.getElementById('report-btn');
-    const tagText = document.getElementById('item-tag-text');
     if (item.community) {
       reportBtn.classList.remove('hidden');
       tagText.textContent = 'Community';
@@ -567,26 +516,40 @@
     updateCard();
   }
 
-  // Load approved community photos from backend (newest first so newly added photos appear immediately)
-  fetch('/api/game-items', { cache: 'no-store' })
-    .then(r => r.ok ? r.json() : null)
-    .then(data => {
-      if (data && Array.isArray(data.items) && data.items.length > 0) {
-        const newestFirst = data.items.slice().reverse();
-        wasteItems.unshift(...newestFirst);
-        if (itemsSorted === 0 && !isDragging && !cardLocked) {
+  // Live sync user-submitted photos from /api/game-items (newest first, auto-updates every 3s)
+  async function syncCommunityItems() {
+    try {
+      const res = await fetch('/api/game-items', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.items)) return;
+
+      const wasEmpty = wasteItems.length === 0;
+      const knownIds = new Set(wasteItems.map(it => it.id));
+      const newOnes = data.items.filter(it => !knownIds.has(it.id));
+
+      if (newOnes.length > 0) {
+        wasteItems.unshift(...newOnes.slice().reverse());
+        if (wasEmpty || (itemsSorted === 0 && !isDragging && !cardLocked)) {
           currentItemIndex = 0;
           updateCard();
         } else {
           buildDots();
         }
       }
-    })
-    .catch(() => {});
+    } catch (e) {}
+  }
+
+  syncCommunityItems();
+  setInterval(syncCommunityItems, 3000);
+  window.addEventListener('focus', syncCommunityItems);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncCommunityItems();
+  });
 
   // ===== TOUCH & MOUSE DRAGGING =====
   function handleDragStart(e) {
-    if (cardLocked) return;
+    if (cardLocked || wasteItems.length === 0) return;
     initAudio();
     isDragging = true;
     startX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
@@ -663,7 +626,7 @@
 
   // Direct button sort action (for mobile one-tap sorting)
   function sortItem(category) {
-    if (cardLocked) return;
+    if (cardLocked || wasteItems.length === 0) return;
     initAudio();
     const zone = document.getElementById(`zone-${category}`);
     if (zone) {
