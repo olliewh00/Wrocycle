@@ -19,7 +19,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from dotenv import load_dotenv
@@ -64,25 +64,44 @@ app.mount("/community_uploads", StaticFiles(directory=str(COMMUNITY_DIR)), name=
 
 
 # ──────────────────────────────────────────────
-# Page Routes
+# Page Routes (with optional GA4 injection)
 # ──────────────────────────────────────────────
+
+def _serve_html_with_ga(html_path: Path) -> HTMLResponse:
+    """Serve an HTML page and inject Google Analytics 4 (gtag.js) if GA_MEASUREMENT_ID is set."""
+    html = html_path.read_text(encoding="utf-8")
+    ga_id = os.getenv("GA_MEASUREMENT_ID", "").strip()
+    if ga_id:
+        ga_snippet = (
+            f'\n<!-- Google tag (gtag.js) -->\n'
+            f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga_id}"></script>\n'
+            f'<script>\n'
+            f'  window.dataLayer = window.dataLayer || [];\n'
+            f'  function gtag(){{dataLayer.push(arguments);}}\n'
+            f'  gtag("js", new Date());\n'
+            f'  gtag("config", "{ga_id}", {{ "anonymize_ip": true }});\n'
+            f'</script>\n'
+        )
+        html = html.replace("</head>", f"{ga_snippet}</head>", 1)
+    return HTMLResponse(content=html)
+
 
 @app.get("/")
 async def home():
     """Serve the home page."""
-    return FileResponse(SCREENS_DIR / "wrocycle_home.html")
+    return _serve_html_with_ga(SCREENS_DIR / "wrocycle_home.html")
 
 
 @app.get("/game")
 async def game():
     """Serve the game page."""
-    return FileResponse(SCREENS_DIR / "wrocycle_game.html")
+    return _serve_html_with_ga(SCREENS_DIR / "wrocycle_game.html")
 
 
 @app.get("/blog")
 async def blog():
     """Serve the blog page."""
-    return FileResponse(SCREENS_DIR / "wrocycle_blog.html")
+    return _serve_html_with_ga(SCREENS_DIR / "wrocycle_blog.html")
 
 
 # ──────────────────────────────────────────────
@@ -439,6 +458,7 @@ async def health():
         "status": "ok",
         "gemini_configured": has_gemini,
         "openai_configured": has_openai,
+        "ga4_configured": bool(os.getenv("GA_MEASUREMENT_ID", "").strip()),
         "model": os.getenv("GEMINI_MODEL", os.getenv("OPENAI_MODEL", "not set")),
     }
 
