@@ -249,10 +249,15 @@
         <div class="flex-1 min-h-0 bg-gradient-to-b from-gray-50 to-white p-2 sm:p-2.5 flex items-center justify-center relative overflow-hidden">
           <div class="w-full h-full rounded-2xl bg-white shadow-inner flex items-center justify-center p-1.5 border border-outline-variant/15 overflow-hidden relative">
             <img id="trash-image" alt="Waste item photo" class="w-full h-full object-contain rounded-xl" src="assets/waste/plastic_bottle.jpg"/>
+            <!-- Report button for community photos (RODO Art. 17 / EU DSA) -->
+            <button id="report-btn" onclick="event.stopPropagation(); reportCurrentPhoto();" class="hidden absolute top-1.5 left-1.5 z-20 bg-error/90 hover:bg-error text-white px-2 py-0.5 rounded text-[8px] font-bold shadow-sm flex items-center gap-0.5 active:scale-95" title="Zgłoś / Report photo">
+              <span class="material-symbols-outlined text-[10px]">flag</span>
+              <span>Zgłoś</span>
+            </button>
             <!-- Category badge hint -->
             <div id="item-tag" class="absolute top-1.5 right-1.5 bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded text-[7.5px] sm:text-[8.5px] font-bold text-white shadow-sm flex items-center gap-0.5">
               <span class="material-symbols-outlined text-[9px]">help_outline</span>
-              <span>Gdzie wyrzucić?</span>
+              <span id="item-tag-text">Gdzie wyrzucić?</span>
             </div>
           </div>
         </div>
@@ -525,8 +530,18 @@
     const item = wasteItems[currentItemIndex];
     trashNamePl.textContent = item.namePl;
     trashNameEn.textContent = item.nameEn;
-    trashHint.textContent = item.hint;
+    trashHint.textContent = item.hint || (item.community ? 'Zdjęcie społeczności / Community photo' : '');
     trashImage.src = item.img;
+
+    const reportBtn = document.getElementById('report-btn');
+    const tagText = document.getElementById('item-tag-text');
+    if (item.community) {
+      reportBtn.classList.remove('hidden');
+      tagText.textContent = 'Community';
+    } else {
+      reportBtn.classList.add('hidden');
+      tagText.textContent = 'Gdzie wyrzucić?';
+    }
 
     card.style.transform = 'translate(0, 0) rotate(0deg)';
     card.style.opacity = '1';
@@ -540,6 +555,28 @@
     buildDots();
     cardLocked = false;
   }
+
+  async function reportCurrentPhoto() {
+    const item = wasteItems[currentItemIndex];
+    if (!item || !item.community || !item.id) return;
+    try {
+      await fetch(`/api/game-photos/${encodeURIComponent(item.id)}/report`, { method: 'POST' });
+    } catch (e) {}
+    wasteItems.splice(currentItemIndex, 1);
+    if (currentItemIndex >= wasteItems.length) currentItemIndex = 0;
+    updateCard();
+  }
+
+  // Load approved community photos from backend if available
+  fetch('/api/game-items')
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && Array.isArray(data.items) && data.items.length > 0) {
+        data.items.forEach(it => wasteItems.push(it));
+        buildDots();
+      }
+    })
+    .catch(() => {});
 
   // ===== TOUCH & MOUSE DRAGGING =====
   function handleDragStart(e) {

@@ -245,6 +245,24 @@
               <p id="result-action" class="font-extrabold text-on-surface text-lg leading-snug">CRUSH AND THROW IN YELLOW BIN</p>
             </div>
           </div>
+          <!-- Opt-In: Contribute Photo to Game (RODO / Copyright compliant) -->
+          <div id="contribute-box" class="hidden mb-5 bg-surface-container-low rounded-2xl p-3.5 border border-outline-variant/30">
+            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="contribute-consent" onchange="toggleContributeBtn()" class="mt-0.5 rounded border-outline text-primary focus:ring-primary"/>
+              <span class="text-[11px] text-on-surface-variant leading-relaxed" data-i18n="contribute_consent_text">
+                Wyrażam zgodę na dodanie tego zdjęcia (bez metadanych GPS/EXIF) do gry WroCycle. Potwierdzam, że nie zawiera ono osób ani danych osobowych i udzielam bezpłatnej licencji na jego wyświetlenie.
+              </span>
+            </label>
+            <div class="flex items-center justify-between gap-2 mt-2.5 pl-6">
+              <button type="button" onclick="openPrivacyModal()" class="text-[11px] font-semibold text-primary hover:underline" data-i18n="privacy_link">Polityka prywatności (RODO)</button>
+              <button type="button" id="contribute-btn" onclick="contributeToGame()" disabled class="bg-primary text-on-primary disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95">
+                <span class="material-symbols-outlined text-sm">sports_esports</span>
+                <span data-i18n="contribute_btn">Dodaj do gry</span>
+              </button>
+            </div>
+            <p id="contribute-status" class="hidden text-[11px] font-semibold mt-2 pl-6"></p>
+          </div>
+
           <!-- Buttons -->
           <div class="flex gap-3">
             <button onclick="closeResult(); resetScanner();" class="flex-1 bg-primary text-on-primary py-3 rounded-xl font-bold text-sm active:scale-95 transition-transform flex items-center justify-center gap-2">
@@ -256,6 +274,28 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RODO / PRIVACY MODAL (Art. 13) ===== -->
+  <div id="privacy-modal" class="fixed inset-0 z-[120] hidden">
+    <div class="result-overlay absolute inset-0 bg-black/50" onclick="closePrivacyModal()"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-full p-4">
+      <div class="modal-animate bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-lg text-on-surface" data-i18n="privacy_title">Informacja o prywatności (RODO)</h3>
+          <button onclick="closePrivacyModal()" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <div class="text-xs text-on-surface-variant space-y-2.5 leading-relaxed" data-i18n="privacy_body">
+          <p><strong>1. Administrator:</strong> Projekt edukacyjny WroCycle (Politechnika Wrocławska / akademiki).</p>
+          <p><strong>2. Cel i podstawa (art. 6 ust. 1 lit. a RODO):</strong> Wyświetlanie dobrowolnie przesłanych zdjęć odpadów w grze edukacyjnej wyłącznie na podstawie Twojej wyraźnej zgody.</p>
+          <p><strong>3. Minimalizacja danych (art. 5 i 25 RODO):</strong> Przed zapisem serwer automatycznie usuwa wszystkie metadane EXIF/GPS oraz odrzuca zdjęcia zawierające twarze, osoby lub dane osobowe.</p>
+          <p><strong>4. Prawa użytkownika (art. 17 RODO &amp; DSA):</strong> Możesz w dowolnym momencie zgłosić lub usunąć zdjęcie przyciskiem <em>Zgłoś</em> bezpośrednio na karcie w grze.</p>
+        </div>
+        <button onclick="closePrivacyModal()" class="mt-5 w-full bg-primary text-on-primary py-2.5 rounded-xl font-bold text-sm" data-i18n="close_btn">Zamknij</button>
       </div>
     </div>
   </div>
@@ -659,9 +699,23 @@
 
   function openLastLiveResult() {
     if (lastLiveData) {
-      stopCamera();
-      showState('idle');
-      showResult(lastLiveData);
+      const video = document.getElementById('camera-video');
+      if (video && video.videoWidth && video.videoHeight) {
+        const canvas = document.getElementById('capture-canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        canvas.toBlob((blob) => {
+          lastScannedBlob = blob;
+          stopCamera();
+          showState('idle');
+          showResult(lastLiveData);
+        }, 'image/jpeg', 0.85);
+      } else {
+        stopCamera();
+        showState('idle');
+        showResult(lastLiveData);
+      }
     }
   }
 
@@ -722,8 +776,12 @@
     event.target.value = '';
   }
 
+  let lastScannedBlob = null;
+  let lastResultData = null;
+
   // ===== AI CLASSIFICATION =====
   async function classifyImage(blob) {
+    lastScannedBlob = blob;
     const overlay = document.getElementById('analyzing-overlay');
     overlay.classList.remove('hidden');
 
@@ -751,6 +809,7 @@
 
   // ===== DISPLAY RESULT =====
   function showResult(data) {
+    lastResultData = data;
     const binColor = (data.bin_color || 'BLACK').toUpperCase().trim();
     const style = STYLES[binColor] || STYLES['BLACK'];
 
@@ -761,11 +820,73 @@
     document.getElementById('result-item').textContent = data.item_identified || 'Unknown';
     document.getElementById('result-action').textContent = (data.action_required || 'THROW AWAY').toUpperCase();
 
+    // Show opt-in game contribution only for the 4 swipe-game bin colors
+    const gameBins = ['YELLOW', 'BLUE', 'GREEN', 'BLACK'];
+    const box = document.getElementById('contribute-box');
+    const consent = document.getElementById('contribute-consent');
+    const btn = document.getElementById('contribute-btn');
+    const status = document.getElementById('contribute-status');
+    consent.checked = false;
+    btn.disabled = true;
+    status.classList.add('hidden');
+    if (lastScannedBlob && gameBins.includes(binColor)) {
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
+    }
+
     document.getElementById('result-modal').classList.remove('hidden');
   }
 
   function closeResult() {
     document.getElementById('result-modal').classList.add('hidden');
+  }
+
+  function toggleContributeBtn() {
+    document.getElementById('contribute-btn').disabled = !document.getElementById('contribute-consent').checked;
+  }
+
+  async function contributeToGame() {
+    if (!lastScannedBlob || !lastResultData) return;
+    const consentChecked = document.getElementById('contribute-consent').checked;
+    if (!consentChecked) return;
+
+    const btn = document.getElementById('contribute-btn');
+    const status = document.getElementById('contribute-status');
+    btn.disabled = true;
+    status.className = 'text-[11px] font-semibold mt-2 pl-6 text-on-surface-variant';
+    status.textContent = currentLang === 'pl' ? 'Sprawdzanie prywatności i dodawanie...' : 'Checking privacy & adding...';
+    status.classList.remove('hidden');
+
+    try {
+      const fd = new FormData();
+      fd.append('image', lastScannedBlob, 'scan.jpg');
+      fd.append('item_name', lastResultData.item_identified || 'Waste item');
+      fd.append('bin_color', (lastResultData.bin_color || 'BLACK').toUpperCase().trim());
+      fd.append('consent_accepted', 'true');
+
+      const res = await fetch('/api/game-photos', { method: 'POST', body: fd });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body.detail || 'Could not add photo.');
+      }
+
+      status.className = 'text-[11px] font-semibold mt-2 pl-6 text-waste-green';
+      status.textContent = currentLang === 'pl'
+        ? '✅ Dodano do gry (metadane GPS usunięte)!'
+        : '✅ Added to game (GPS metadata stripped)!';
+    } catch (err) {
+      status.className = 'text-[11px] font-semibold mt-2 pl-6 text-error';
+      status.textContent = '❌ ' + err.message;
+      btn.disabled = false;
+    }
+  }
+
+  function openPrivacyModal() {
+    document.getElementById('privacy-modal').classList.remove('hidden');
+  }
+  function closePrivacyModal() {
+    document.getElementById('privacy-modal').classList.add('hidden');
   }
 
   // ===== ERROR HANDLING =====
@@ -865,6 +986,10 @@
       idle_title: "Gotowy do skanowania", idle_desc: 'Kliknij "Uruchom Skaner" lub prześlij zdjęcie',
       analyzing: "Analizowanie...", analyzing_sub: "AI rozpoznaje odpad",
       action_label: "Akcja / Action", scan_next: "Skanuj kolejny", close_btn: "Zamknij",
+      contribute_consent_text: "Wyrażam zgodę na dodanie tego zdjęcia (bez metadanych GPS/EXIF) do gry WroCycle. Potwierdzam, że nie zawiera ono osób ani danych osobowych i udzielam bezpłatnej licencji na jego wyświetlenie.",
+      privacy_link: "Polityka prywatności (RODO)", contribute_btn: "Dodaj do gry",
+      privacy_title: "Informacja o prywatności (RODO)",
+      privacy_body: "<p><strong>1. Administrator:</strong> Projekt edukacyjny WroCycle (Politechnika Wrocławska / akademiki).</p><p><strong>2. Cel i podstawa (art. 6 ust. 1 lit. a RODO):</strong> Wyświetlanie dobrowolnie przesłanych zdjęć odpadów w grze edukacyjnej wyłącznie na podstawie Twojej wyraźnej zgody.</p><p><strong>3. Minimalizacja danych (art. 5 i 25 RODO):</strong> Przed zapisem serwer automatycznie usuwa wszystkie metadane EXIF/GPS oraz odrzuca zdjęcia zawierające twarze, osoby lub dane osobowe.</p><p><strong>4. Prawa użytkownika (art. 17 RODO &amp; DSA):</strong> Możesz w dowolnym momencie zgłosić lub usunąć zdjęcie przyciskiem <em>Zgłoś</em> bezpośrednio na karcie w grze.</p>",
       error_title: "Błąd",
       pillars_title: "Pięć Filarów Segregacji", pillars_desc: "Poznaj zasady sortowania odpadów w Polsce.",
       ewaste_badge: "Elektrośmieci & PSZOK",
@@ -888,6 +1013,10 @@
       idle_title: "Ready to scan", idle_desc: 'Click "Launch Scanner" or upload a photo',
       analyzing: "Analyzing...", analyzing_sub: "AI is identifying the waste",
       action_label: "Action", scan_next: "Scan next", close_btn: "Close",
+      contribute_consent_text: "I consent to adding this photo (stripped of GPS/EXIF metadata) to the WroCycle game. I confirm it contains no people or personal data and grant a free license to display it.",
+      privacy_link: "Privacy Notice (GDPR/RODO)", contribute_btn: "Add to Game",
+      privacy_title: "Privacy Notice (GDPR / RODO Art. 13)",
+      privacy_body: "<p><strong>1. Controller:</strong> WroCycle educational project (Wrocław dormitories).</p><p><strong>2. Purpose &amp; Legal Basis (Art. 6(1)(a) GDPR):</strong> Displaying voluntarily submitted waste photos in the educational game solely based on your explicit opt-in consent.</p><p><strong>3. Data Minimization (Art. 5 &amp; 25 GDPR):</strong> Before saving, the server strips all EXIF/GPS metadata and rejects photos containing faces, people, or personal data.</p><p><strong>4. User Rights (Art. 17 GDPR &amp; EU DSA):</strong> You can report or remove any photo at any time using the <em>Report</em> button directly on the game card.</p>",
       error_title: "Error",
       pillars_title: "Five Pillars of Sorting", pillars_desc: "Learn the waste sorting rules in Poland.",
       ewaste_badge: "E-Waste & PSZOK",

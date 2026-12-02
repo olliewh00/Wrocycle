@@ -10,18 +10,26 @@ import os
 import io
 import json
 import time
+import uuid
 import base64
 import asyncio
+import threading
+from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, UploadFile, File, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from dotenv import load_dotenv
 
-from classifier_service import classify_waste, SYSTEM_INSTRUCTION
+from classifier_service import (
+    classify_waste,
+    strip_exif_to_jpeg_bytes,
+    moderate_game_photo,
+    SYSTEM_INSTRUCTION,
+)
 
 # Load environment variables
 load_dotenv()
@@ -45,9 +53,14 @@ app.add_middleware(
 # Paths
 BASE_DIR = Path(__file__).resolve().parent
 SCREENS_DIR = BASE_DIR / "stitch_screens"
+COMMUNITY_DIR = BASE_DIR / "community_uploads"
+COMMUNITY_DIR.mkdir(exist_ok=True)
+COMMUNITY_INDEX = COMMUNITY_DIR / "items.json"
+COMMUNITY_LOCK = threading.Lock()
 
 # Mount static files (CSS, JS, images if any)
 app.mount("/static", StaticFiles(directory=str(SCREENS_DIR)), name="static")
+app.mount("/community_uploads", StaticFiles(directory=str(COMMUNITY_DIR)), name="community_uploads")
 
 
 # ──────────────────────────────────────────────
@@ -268,6 +281,149 @@ async def ws_live_scan(websocket: WebSocket):
             await websocket.send_json({"type": "error", "message": str(e)})
         except Exception:
             pass
+
+
+# ──────────────────────────────────────────────
+# Community Game Photos (RODO / GDPR Compliant)
+# ──────────────────────────────────────────────
+
+BIN_TO_GAME_CATEGORY = {
+    "YELLOW": "up",
+    "BLUE": "down",
+    "GREEN": "left",
+    "BLACK": "right",
+}
+
+
+def _load_community_items() -> list:
+    if not COMMUNITY_INDEX.exists():
+        return []
+    try:
+        return json.loads(COMMUNITY_INDEX.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def _save_community_items(items: list) -> None:
+    COMMUNITY_INDEX.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+@app.post("/api/game-photos")
+async def add_game_photo(
+    image: UploadFile = File(...),
+    item_name: str = Form(...),
+    bin_color: str = Form(...),
+    consent_accepted: bool = Form(...),
+):
+    """
+    Opt-in endpoint to contribute a scanned waste photo to the public sorting game.
+    Enforces RODO/GDPR compliance:
+      - Requires explicit opt-in consent (consent_accepted=True)
+      - Strips all EXIF/GPS/device metadata via Pillow re-encoding
+      - Runs AI moderation to reject faces, people, or personal data (Art. 81 Copyright Act / RODO)
+      - Stores no user PII or original filenames
+    """
+    if not consent_accepted:
+        raise HTTPException(
+            status_code=400,
+            detail="Explicit opt-in consent is required to add a photo to the game.",
+        )
+
+    normalized_bin = bin_color.upper().strip()
+    game_category = BIN_TO_GAME_CATEGORY.get(normalized_bin)
+    if not game_category:
+        raise HTTPException(
+            status_code=400,
+            detail="The sorting game currently supports YELLOW, BLUE, GREEN, and BLACK bin items only.",
+        )
+
+    allowed_types = {"image/jpeg", "image/png", "image/webp"}
+    if image.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Invalid image format. Use JPEG, PNG, or WebP.")
+
+    try:
+        raw_bytes = await image.read()
+        if len(raw_bytes) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="Image too large. Max 10 MB.")
+        pil_image = Image.open(io.BytesIO(raw_bytes))
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Could not read image: {str(e)}")
+
+    # 1. Strip all EXIF / GPS / device metadata immediately
+    clean_jpeg_bytes = strip_exif_to_jpeg_bytes(pil_image)
+    clean_pil = Image.open(io.BytesIO(clean_jpeg_bytes))
+
+    # 2. Run AI safety & PII moderation (reject faces, people, shipping labels, IDs)
+    try:
+        mod = moderate_game_photo(clean_pil)
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"Moderation unavailable: {str(e)}")
+
+    if not mod.get("safe_for_game", False) or mod.get("has_person_or_face") or mod.get("has_personal_data"):
+        reason = mod.get("rejection_reason") or "Contains a person, personal data, or is not a clear waste item."
+        raise HTTPException(status_code=400, detail=f"Photo rejected for privacy/safety: {reason}")
+
+    # 3. Persist sanitized image with random UUID (no user metadata)
+    photo_id = uuid.uuid4().hex[:12]
+    filename = f"{photo_id}.jpg"
+    (COMMUNITY_DIR / filename).write_bytes(clean_jpeg_bytes)
+
+    clean_label = item_name.strip()[:60] or "Waste item"
+    entry = {
+        "id": photo_id,
+        "namePl": clean_label,
+        "nameEn": clean_label,
+        "category": game_category,
+        "img": f"/community_uploads/{filename}",
+        "community": True,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "reported": False,
+    }
+
+    with COMMUNITY_LOCK:
+        items = _load_community_items()
+        items.append(entry)
+        # Cap local list to most recent 100 items
+        if len(items) > 100:
+            items = items[-100:]
+        _save_community_items(items)
+
+    return JSONResponse(content={"status": "added", "item": entry})
+
+
+@app.get("/api/game-items")
+async def get_game_items():
+    """Return approved, non-reported community photos for the sorting game."""
+    with COMMUNITY_LOCK:
+        items = [it for it in _load_community_items() if not it.get("reported", False)]
+    return {"items": items}
+
+
+@app.post("/api/game-photos/{photo_id}/report")
+async def report_game_photo(photo_id: str):
+    """
+    EU DSA / RODO Art. 17 takedown endpoint: immediately removes a reported
+    community photo from the game and deletes its file from disk.
+    """
+    with COMMUNITY_LOCK:
+        items = _load_community_items()
+        found = False
+        remaining = []
+        for it in items:
+            if it.get("id") == photo_id:
+                found = True
+                img_path = COMMUNITY_DIR / f"{photo_id}.jpg"
+                if img_path.exists():
+                    img_path.unlink(missing_ok=True)
+            else:
+                remaining.append(it)
+        if not found:
+            raise HTTPException(status_code=404, detail="Photo not found.")
+        _save_community_items(remaining)
+
+    return {"status": "removed", "id": photo_id}
 
 
 # ──────────────────────────────────────────────
