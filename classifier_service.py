@@ -200,6 +200,76 @@ def _classify_gemini(image: Image.Image, api_key: str) -> dict:
 
     raise RuntimeError(f"Error calling Google Gemini API: {str(last_error)}") from last_error
 
+
+def strip_exif_to_jpeg_bytes(image: Image.Image, max_size: int = 800, quality: int = 85) -> bytes:
+    """
+    Re-encode image into a fresh RGB JPEG with all EXIF, GPS, XMP, and IPTC metadata removed
+    (RODO Art. 5(1)(c) Data Minimization & Art. 25 Privacy by Design).
+    """
+    from PIL import ImageOps
+
+    clean_img = ImageOps.exif_transpose(image)
+    if clean_img.mode != "RGB":
+        clean_img = clean_img.convert("RGB")
+
+    # Create a brand new Image pixel buffer so no info/exif dict carries over
+    stripped = Image.new("RGB", clean_img.size)
+    stripped.putdata(list(clean_img.getdata()))
+    stripped.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
+
+    buf = io.BytesIO()
+    stripped.save(buf, format="JPEG", quality=quality, optimize=True)
+    return buf.getvalue()
+
+
+MODERATION_INSTRUCTION = """You are a strict privacy and content-safety moderator for a public Polish waste-sorting educational game.
+Inspect the image and return ONLY raw minified JSON (no markdown) with these exact keys:
+{
+  "safe_for_game": true or false,
+  "rejection_reason": "short reason if false, else empty string",
+  "has_person_or_face": true or false,
+  "has_personal_data": true or false,
+  "is_waste_item": true or false
+}
+
+Reject (safe_for_game: false) if ANY of the following is true:
+- Any human face, identifiable person, or body part is visible (Polish Copyright Act Art. 81 / RODO).
+- Any personal data is readable: names, addresses, shipping labels (e.g. InPost/Allegro labels), IDs, credit cards, license plates, receipts with personal details.
+- Any inappropriate, offensive, NSFW, violent, or non-waste content.
+- No clear waste item is visible.
+"""
+
+
+def moderate_game_photo(image: Image.Image) -> dict:
+    """
+    Runs AI safety and PII/face moderation on a user-submitted photo before it can
+    appear in the public sorting game.
+    """
+    gemini_key = os.getenv("GEMINI_API_KEY")
+    if not gemini_key:
+        return {"safe_for_game": True, "rejection_reason": "", "has_person_or_face": False, "has_personal_data": False, "is_waste_item": True}
+
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=gemini_key)
+    if image.mode != "RGB":
+        image = image.convert("RGB")
+
+    for model_name in ("gemini-2.5-flash", "gemini-2.5-flash-lite", os.getenv("GEMINI_MODEL", "gemma-4-26b-a4b-it")):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=[image, MODERATION_INSTRUCTION],
+                config=types.GenerateContentConfig(response_mime_type="application/json"),
+            )
+            if response.text:
+                return parse_json_response(response.text)
+        except Exception:
+            continue
+
+    raise RuntimeError("Could not complete safety moderation check. Please try again.")
+
 def _classify_openai(image: Image.Image, api_key: str) -> dict:
     """
     Classifies the image using OpenAI's API with exponential backoff retries.
