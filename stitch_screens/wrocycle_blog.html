@@ -4,6 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/>
 <title>WroCycle | Blog</title>
+<meta name="description" content="WroCycle Eco-Blog — praktyczne poradniki o segregacji odpadów we Wrocławiu, systemie kaucyjnym, PSZOK oraz grze edukacyjnej."/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -59,6 +60,9 @@
   .blog-card:active { transform: scale(0.98); }
   .blog-image img { transition: transform 0.4s ease; }
   .read-time { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .modal-backdrop { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  @keyframes modal-in { 0% { opacity:0; transform: scale(0.95) translateY(16px); } 100% { opacity:1; transform: scale(1) translateY(0); } }
+  .modal-animate { animation: modal-in 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
 </style>
 </head>
 <body class="bg-background text-on-surface antialiased">
@@ -74,6 +78,7 @@
       <a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="/" data-i18n="nav_home">Główna</a>
       <a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="/game" data-i18n="nav_game">Gra</a>
       <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-0.5" href="/blog">Blog</a>
+      <a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="/#faq">FAQ</a>
     </nav>
     <div class="flex items-center gap-3">
       <div class="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
@@ -81,7 +86,6 @@
         <span class="opacity-30">|</span>
         <button id="lang-en" onclick="setLang('en')" class="hover:text-primary transition-colors px-1.5 py-0.5 rounded">EN</button>
       </div>
-      <button class="hidden sm:inline-flex bg-primary text-on-primary text-xs font-semibold px-4 py-2 rounded-full hover:opacity-90 active:scale-95 transition-all" data-i18n="nav_login">Zaloguj się</button>
     </div>
   </div>
 </header>
@@ -90,15 +94,15 @@
 
   <!-- ===== BLOG HERO ===== -->
   <section class="relative overflow-hidden">
-    <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-waste-green/3"></div>
+    <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-waste-green/5"></div>
     <div class="relative max-w-screen-xl mx-auto px-4 sm:px-6 pt-8 pb-6 sm:pt-12 sm:pb-8 md:pt-16 md:pb-12">
       <div class="max-w-2xl">
         <div class="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1.5 rounded-full mb-4">
           <span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">article</span>
-          <span class="text-xs font-semibold" data-i18n="hero_badge">Eko-Blog</span>
+          <span class="text-xs font-semibold" data-i18n="hero_badge">Eko-Blog WroCycle</span>
         </div>
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-on-surface leading-tight mb-3 tracking-tight" data-i18n="hero_title">Lorem Ipsum <span class="text-primary">Dolor Sit</span></h1>
-        <p class="text-base sm:text-lg text-on-surface-variant leading-relaxed" data-i18n="hero_subtitle">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-on-surface leading-tight mb-3 tracking-tight" data-i18n="hero_title">Wiedza, która <span class="text-primary">ułatwia segregację</span></h1>
+        <p class="text-base sm:text-lg text-on-surface-variant leading-relaxed" data-i18n="hero_subtitle">Praktyczne artykuły o skanerze AI, zasadach Ekosystem Wrocław, systemie kaucyjnym i naszej grze społecznościowej.</p>
       </div>
     </div>
   </section>
@@ -108,12 +112,45 @@
     <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
 
-        <!-- POST 1 -->
-        <article class="blog-card bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/15 shadow-sm cursor-pointer">
+        <!-- POST 1 — Ryan Oliver -->
+        <article onclick="openArticle(0)" class="blog-card bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/15 shadow-sm cursor-pointer flex flex-col">
           <div class="blog-image relative aspect-[16/10] overflow-hidden bg-surface-container">
-            <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=800&auto=format&fit=crop" alt="Placeholder" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=800&auto=format&fit=crop" alt="AI Waste Scanner" class="w-full h-full object-cover"/>
             <div class="absolute top-3 left-3">
-              <span class="bg-waste-green text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm" data-i18n="cat_1">Lorem</span>
+              <span class="bg-waste-green text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm" data-i18n="cat_1">AI Skaner</span>
+            </div>
+            <div class="absolute bottom-3 right-3">
+              <span class="read-time bg-black/50 text-white text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">schedule</span> 4 min
+              </span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-6 flex-1 flex flex-col">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-xs text-on-surface-variant font-medium">9 Dec 2026</span>
+              <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+              <span class="text-xs text-on-surface-variant" data-i18n="tag_1">Technologia</span>
+            </div>
+            <h2 class="font-bold text-lg sm:text-xl text-on-surface leading-snug mb-2.5" data-i18n="post1_title">Jak działa Eko-Skaner AI i dlaczego tłusty karton po pizzy to nie papier?</h2>
+            <p class="text-sm text-on-surface-variant leading-relaxed mb-4 flex-1" data-i18n="post1_excerpt">Skieruj aparat telefonu na odpad, a WroCycle w czasie rzeczywistym wskaże właściwy kosz we Wrocławiu — bez zgadywania przy zsypie w akademiku.</p>
+            <div class="flex items-center justify-between pt-2 border-t border-outline-variant/10">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-primary text-base" style="font-variation-settings: 'FILL' 1;">person</span>
+                </div>
+                <span class="text-xs font-semibold text-on-surface">Ryan Oliver</span>
+              </div>
+              <span class="text-primary text-xs font-semibold flex items-center gap-0.5" data-i18n="read_more">Czytaj więcej <span class="material-symbols-outlined text-sm">arrow_forward</span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- POST 2 — Jakub Połaczański -->
+        <article onclick="openArticle(1)" class="blog-card bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/15 shadow-sm cursor-pointer flex flex-col">
+          <div class="blog-image relative aspect-[16/10] overflow-hidden bg-surface-container">
+            <img src="https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?q=80&w=800&auto=format&fit=crop" alt="Wrocław PSZOK and Kaucja" class="w-full h-full object-cover"/>
+            <div class="absolute top-3 left-3">
+              <span class="bg-waste-blue text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm" data-i18n="cat_2">Wrocław &amp; PSZOK</span>
             </div>
             <div class="absolute bottom-3 right-3">
               <span class="read-time bg-black/50 text-white text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1">
@@ -121,86 +158,53 @@
               </span>
             </div>
           </div>
-          <div class="p-5 sm:p-6">
+          <div class="p-5 sm:p-6 flex-1 flex flex-col">
             <div class="flex items-center gap-2 mb-3">
-              <span class="text-xs text-on-surface-variant font-medium">25 Nov 2026</span>
+              <span class="text-xs text-on-surface-variant font-medium">7 Dec 2026</span>
               <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-              <span class="text-xs text-on-surface-variant">Lorem</span>
+              <span class="text-xs text-on-surface-variant" data-i18n="tag_2">Przewodnik</span>
             </div>
-            <h2 class="font-bold text-lg sm:text-xl text-on-surface leading-snug mb-2.5" data-i18n="post1_title">Lorem ipsum dolor sit amet consectetur</h2>
-            <p class="text-sm text-on-surface-variant leading-relaxed mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                  <span class="material-symbols-outlined text-primary text-base" style="font-variation-settings: 'FILL' 1;">person</span>
-                </div>
-                <span class="text-xs font-semibold text-on-surface">Lorem Ipsum</span>
-              </div>
-              <span class="text-primary text-xs font-semibold flex items-center gap-0.5" data-i18n="read_more">Czytaj więcej <span class="material-symbols-outlined text-sm">arrow_forward</span></span>
-            </div>
-          </div>
-        </article>
-
-        <!-- POST 2 -->
-        <article class="blog-card bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/15 shadow-sm cursor-pointer">
-          <div class="blog-image relative aspect-[16/10] overflow-hidden bg-surface-container">
-            <img src="https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?q=80&w=800&auto=format&fit=crop" alt="Placeholder" class="w-full h-full object-cover"/>
-            <div class="absolute top-3 left-3">
-              <span class="bg-waste-blue text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm" data-i18n="cat_2">Ipsum</span>
-            </div>
-            <div class="absolute bottom-3 right-3">
-              <span class="read-time bg-black/50 text-white text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1">
-                <span class="material-symbols-outlined text-xs">schedule</span> 3 min
-              </span>
-            </div>
-          </div>
-          <div class="p-5 sm:p-6">
-            <div class="flex items-center gap-2 mb-3">
-              <span class="text-xs text-on-surface-variant font-medium">18 Nov 2026</span>
-              <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-              <span class="text-xs text-on-surface-variant">Ipsum</span>
-            </div>
-            <h2 class="font-bold text-lg sm:text-xl text-on-surface leading-snug mb-2.5" data-i18n="post2_title">Pellentesque habitant morbi tristique senectus</h2>
-            <p class="text-sm text-on-surface-variant leading-relaxed mb-4">Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Vestibulum tortor quam, feugiat vitae, ultricies eget, tempor sit amet, ante. Donec eu libero sit amet quam egestas semper.</p>
-            <div class="flex items-center justify-between">
+            <h2 class="font-bold text-lg sm:text-xl text-on-surface leading-snug mb-2.5" data-i18n="post2_title">System kaucyjny, PSZOK i zakaz ubrań w zmieszanych — gdzie oddać resztę?</h2>
+            <p class="text-sm text-on-surface-variant leading-relaxed mb-4 flex-1" data-i18n="post2_excerpt">Gdzie we Wrocławiu oddać zepsute słuchawki, stare ubrania po przeprowadzce czy przeterminowane leki? Sprawdź naszą interaktywną mapę punktów.</p>
+            <div class="flex items-center justify-between pt-2 border-t border-outline-variant/10">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center">
                   <span class="material-symbols-outlined text-secondary text-base" style="font-variation-settings: 'FILL' 1;">person</span>
                 </div>
-                <span class="text-xs font-semibold text-on-surface">Dolor Amet</span>
+                <span class="text-xs font-semibold text-on-surface">Jakub Połaczański</span>
               </div>
               <span class="text-primary text-xs font-semibold flex items-center gap-0.5" data-i18n="read_more">Czytaj więcej <span class="material-symbols-outlined text-sm">arrow_forward</span></span>
             </div>
           </div>
         </article>
 
-        <!-- POST 3 -->
-        <article class="blog-card bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/15 shadow-sm cursor-pointer">
+        <!-- POST 3 — Ylyzaveta Shchehlska -->
+        <article onclick="openArticle(2)" class="blog-card bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/15 shadow-sm cursor-pointer flex flex-col">
           <div class="blog-image relative aspect-[16/10] overflow-hidden bg-surface-container">
-            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=800&auto=format&fit=crop" alt="Placeholder" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=800&auto=format&fit=crop" alt="Community Sorting Game" class="w-full h-full object-cover"/>
             <div class="absolute top-3 left-3">
-              <span class="bg-waste-brown text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm" data-i18n="cat_3">Dolor</span>
+              <span class="bg-waste-brown text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm" data-i18n="cat_3">Gra &amp; RODO</span>
             </div>
             <div class="absolute bottom-3 right-3">
               <span class="read-time bg-black/50 text-white text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1">
-                <span class="material-symbols-outlined text-xs">schedule</span> 7 min
+                <span class="material-symbols-outlined text-xs">schedule</span> 4 min
               </span>
             </div>
           </div>
-          <div class="p-5 sm:p-6">
+          <div class="p-5 sm:p-6 flex-1 flex flex-col">
             <div class="flex items-center gap-2 mb-3">
-              <span class="text-xs text-on-surface-variant font-medium">10 Nov 2026</span>
+              <span class="text-xs text-on-surface-variant font-medium">5 Dec 2026</span>
               <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-              <span class="text-xs text-on-surface-variant">Dolor</span>
+              <span class="text-xs text-on-surface-variant" data-i18n="tag_3">Społeczność</span>
             </div>
-            <h2 class="font-bold text-lg sm:text-xl text-on-surface leading-snug mb-2.5" data-i18n="post3_title">Curabitur pretium tincidunt lacus nulla</h2>
-            <p class="text-sm text-on-surface-variant leading-relaxed mb-4">Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida.</p>
-            <div class="flex items-center justify-between">
+            <h2 class="font-bold text-lg sm:text-xl text-on-surface leading-snug mb-2.5" data-i18n="post3_title">Nauka przez grę: jak Twoje zdjęcia budują grę WroCycle (bez danych GPS)</h2>
+            <p class="text-sm text-on-surface-variant leading-relaxed mb-4 flex-1" data-i18n="post3_excerpt">Każdy zeskanowany odpad możesz dobrowolnie dodać do naszej gry swipe. Zobacz, jak chronimy Twoją prywatność dzięki automatycznemu usuwaniu EXIF i moderacji AI.</p>
+            <div class="flex items-center justify-between pt-2 border-t border-outline-variant/10">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-full bg-waste-brown/10 flex items-center justify-center">
                   <span class="material-symbols-outlined text-waste-brown text-base" style="font-variation-settings: 'FILL' 1;">person</span>
                 </div>
-                <span class="text-xs font-semibold text-on-surface">Sit Amet</span>
+                <span class="text-xs font-semibold text-on-surface">Ylyzaveta Shchehlska</span>
               </div>
               <span class="text-primary text-xs font-semibold flex items-center gap-0.5" data-i18n="read_more">Czytaj więcej <span class="material-symbols-outlined text-sm">arrow_forward</span></span>
             </div>
@@ -208,33 +212,55 @@
         </article>
 
       </div>
-
-      <!-- Load more -->
-      <div class="flex justify-center mt-8 sm:mt-12">
-        <button class="bg-white border-2 border-outline-variant/40 text-on-surface px-6 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-surface-container-low active:scale-[0.97] transition-all" data-i18n="load_more">
-          <span class="material-symbols-outlined text-lg">expand_more</span>
-          Załaduj więcej
-        </button>
-      </div>
     </div>
   </section>
 
-  <!-- ===== NEWSLETTER ===== -->
+  <!-- ===== CTA TO SCANNER ===== -->
   <section class="pb-8 sm:pb-12 md:pb-20">
     <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
       <div class="bg-primary-container rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-12 text-center">
-        <span class="material-symbols-outlined text-on-primary-container text-4xl mb-3 block" style="font-variation-settings: 'FILL' 1;">mail</span>
-        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2" data-i18n="newsletter_title">Lorem ipsum dolor sit</h3>
-        <p class="text-sm text-on-primary-container/80 mb-6 max-w-md mx-auto" data-i18n="newsletter_desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.</p>
-        <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onsubmit="return false;">
-          <input class="flex-grow rounded-xl sm:rounded-full px-4 py-3 sm:px-5 border-0 focus:ring-2 focus:ring-white/50 bg-white/90 text-on-surface text-sm placeholder:text-on-surface-variant/60" data-i18n-placeholder="email_placeholder" placeholder="Twój adres e-mail" type="email"/>
-          <button class="bg-white text-primary px-6 py-3 rounded-xl sm:rounded-full font-semibold text-sm whitespace-nowrap active:scale-[0.97] transition-transform hover:bg-on-primary-container" data-i18n="subscribe_btn">Zapisz się</button>
-        </form>
+        <span class="material-symbols-outlined text-on-primary-container text-4xl mb-3 block" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2" data-i18n="cta_title">Chcesz sprawdzić swój odpad od razu?</h3>
+        <p class="text-sm text-on-primary-container/85 mb-6 max-w-md mx-auto" data-i18n="cta_desc">Uruchom skaner AI na stronie głównej albo zagraj w naszą grę edukacyjną.</p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3">
+          <a href="/" class="bg-white text-primary px-6 py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-on-primary-container transition-colors" data-i18n="cta_scanner">Uruchom Skaner AI</a>
+          <a href="/game" class="bg-primary/40 border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-primary/60 transition-colors" data-i18n="cta_game">Zagraj w Grę</a>
+        </div>
       </div>
     </div>
   </section>
 
 </main>
+
+<!-- ===== ARTICLE READER MODAL ===== -->
+<div id="article-modal" class="fixed inset-0 z-[100] hidden">
+  <div class="modal-backdrop absolute inset-0 bg-black/50" onclick="closeArticle()"></div>
+  <div class="relative z-10 flex items-center justify-center min-h-full p-4 sm:p-6">
+    <div class="modal-animate bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="relative h-48 sm:h-56 overflow-hidden rounded-t-3xl bg-surface-container">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover"/>
+        <button onclick="closeArticle()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/75 transition-colors">
+          <span class="material-symbols-outlined text-xl">close</span>
+        </button>
+        <span id="modal-cat" class="absolute bottom-4 left-4 bg-primary text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full"></span>
+      </div>
+      <div class="p-6 sm:p-8">
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant mb-2">
+          <span id="modal-author" class="font-bold text-on-surface"></span>
+          <span>•</span>
+          <span id="modal-date"></span>
+          <span>•</span>
+          <span id="modal-time"></span>
+        </div>
+        <h2 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-on-surface leading-snug mb-4"></h2>
+        <div id="modal-body" class="text-sm sm:text-base text-on-surface-variant leading-relaxed space-y-3"></div>
+        <div class="mt-6 pt-4 border-t border-outline-variant/20 flex justify-end">
+          <button onclick="closeArticle()" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl font-bold text-sm" data-i18n="close_btn">Zamknij</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ===== FOOTER ===== -->
 <footer class="bg-surface-container-lowest border-t border-outline-variant/20 mt-auto safe-bottom">
@@ -244,12 +270,12 @@
         <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">eco</span>
         <span class="font-bold text-primary text-base">WroCycle</span>
       </div>
-      <p class="text-xs text-on-surface-variant text-center sm:text-left" data-i18n="footer_copy">© 2024 EkoSzkoła Polska · Lorem ipsum dolor sit amet</p>
+      <p class="text-xs text-on-surface-variant text-center sm:text-left" data-i18n="footer_copy">© 2026 WroCycle · Segregacja odpadów we Wrocławiu</p>
     </div>
     <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
-      <a class="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors" href="#" data-i18n="footer_privacy">Polityka</a>
-      <a class="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors" href="#" data-i18n="footer_contact">Kontakt</a>
-      <a class="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors" href="#" data-i18n="footer_guide">Poradnik</a>
+      <a class="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors" href="/" data-i18n="nav_home">Główna</a>
+      <a class="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors" href="/game" data-i18n="nav_game">Gra</a>
+      <a class="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors" href="/#faq">FAQ</a>
     </div>
   </div>
 </footer>
@@ -269,101 +295,178 @@
       <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">article</span>
       <span class="text-[10px] font-semibold">Blog</span>
     </a>
-    <a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant" href="#">
-      <span class="material-symbols-outlined text-xl">info</span>
-      <span class="text-[10px] font-medium" data-i18n="nav_about">O nas</span>
+    <a class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant" href="/#faq">
+      <span class="material-symbols-outlined text-xl">help</span>
+      <span class="text-[10px] font-medium">FAQ</span>
     </a>
   </div>
 </nav>
 <div class="h-14 md:hidden"></div>
 
 <script>
-  // ===== i18n =====
+  const ARTICLES = [
+    {
+      author: "Ryan Oliver",
+      date: "9 Dec 2026",
+      time: "4 min",
+      img: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=800&auto=format&fit=crop",
+      pl: {
+        cat: "AI Skaner",
+        title: "Jak działa Eko-Skaner AI i dlaczego tłusty karton po pizzy to nie papier?",
+        body: `
+          <p>Codziennie w akademikach we Wrocławiu powtarza się to samo pytanie przy zsypie: <em>„Gdzie wyrzucić pudełko po pizzy?”</em>. Właśnie po to zbudowaliśmy <strong>WroCycle</strong> — żeby odpowiedź pojawiała się w sekundę, zamiast kończyć w złym koszu.</p>
+          <p>Nasz <strong>Eko-Skaner AI</strong> na stronie głównej działa w dwóch trybach: możesz zrobić lub przesłać zdjęcie (analizowane przez modele Gemini / Flash) albo uruchomić <strong>skanowanie wideo na żywo</strong>, które strumieniuje obraz prosto do Gemini Live i od razu wyświetla kolor pojemnika oraz krótką instrukcję.</p>
+          <p>Jedną z najczęstszych pułapek we Wrocławiu jest właśnie <strong>tłusty karton po pizzy</strong>: czyste pudełko wrzucasz do niebieskiego kosza (Papier), ale zatłuszczone resztkami sera i oleju musi trafić do <strong>czarnego pojemnika (Zmieszane)</strong>. To samo dotyczy jednorazowych kubków po kawie i paragonów termicznych.</p>
+        `
+      },
+      en: {
+        cat: "AI Scanner",
+        title: "How WroCycle's AI Eco-Scanner Works — And Why Greasy Pizza Boxes Aren't Paper",
+        body: `
+          <p>Every day in Wrocław dormitories, students stand in front of the bins asking the same question: <em>"Where does this pizza box go?"</em> We built <strong>WroCycle</strong> so you get the right answer in one second instead of guessing.</p>
+          <p>Our <strong>AI Eco-Scanner</strong> on the home page works in two modes: upload or snap a single photo, or use <strong>Live Video AI</strong> powered by Gemini Live to stream your camera feed and highlight the exact bin color and action rule automatically.</p>
+          <p>One of the biggest traps under Ekosystem Wrocław rules is the <strong>pizza box</strong>: clean cardboard belongs in the blue paper bin, while greasy, food-stained cardboard must go in the <strong>black mixed-waste bin</strong>—alongside takeaway coffee cups and thermal paper receipts.</p>
+        `
+      }
+    },
+    {
+      author: "Jakub Połaczański",
+      date: "7 Dec 2026",
+      time: "5 min",
+      img: "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?q=80&w=800&auto=format&fit=crop",
+      pl: {
+        cat: "Wrocław & PSZOK",
+        title: "System kaucyjny, PSZOK i zakaz ubrań w zmieszanych — gdzie oddać resztę?",
+        body: `
+          <p>Segregacja w domu to nie tylko pięć podstawowych kolorów koszy. W Polsce obowiązują zasady, o których wielu studentów dowiaduje się dopiero przy przeprowadzce lub wizycie w sklepie.</p>
+          <p><strong>1. System kaucyjny (Kaucja):</strong> Butelki PET (do 3 l), puszki aluminiowe (do 1 l) i zwrotne butelki szklane ze znakiem kaucji <strong>nie powinny być zgniatane</strong> — oddaj je w sklepie lub w butelkomacie, aby odzyskać zwrot.</p>
+          <p><strong>2. Zakaz ubrań w zmieszanych (od 2025 r.) i elektrośmieci:</strong> Stare ubrania, buty, kable, ładowarki czy zepsuta elektronika nie mogą trafiać do zwykłego kosza. Na naszej <strong>interaktywnej mapie Wrocławia</strong> na stronie głównej znajdziesz czynne punkty <strong>PSZOK</strong> (ul. Michalczyka 9 i ul. Szwajcarska 15), informacje o mobilnych autach <strong>SZOT</strong>, kontenerach PCK oraz ponad 140 aptekach przyjmujących przeterminowane leki.</p>
+        `
+      },
+      en: {
+        cat: "Wrocław & PSZOK",
+        title: "Kaucja Deposits, PSZOK & the 2025 Clothes Rule — Where Special Waste Goes",
+        body: `
+          <p>Sorting waste in Wrocław goes beyond the five standard bin colors. Several important rules apply to items students deal with every week—especially around dorm move-out.</p>
+          <p><strong>1. Polish Kaucja (Deposit System):</strong> Do <strong>not crush</strong> PET bottles (up to 3L), aluminum cans (up to 1L), or returnable glass bottles carrying the Kaucja logo—return them to a store or reverse vending machine for your refund.</p>
+          <p><strong>2. Clothes Ban (since 2025) &amp; E-Waste:</strong> Old clothes, shoes, cables, chargers, and broken electronics cannot go into mixed waste. Use our <strong>interactive Wrocław drop-off map</strong> on the home page to filter active <strong>PSZOK</strong> sites (Michalczyka 9 &amp; Szwajcarska 15), Ekosystem <strong>SZOT</strong> textile vans, PCK bins, and 140+ pharmacies accepting expired medicines.</p>
+        `
+      }
+    },
+    {
+      author: "Ylyzaveta Shchehlska",
+      date: "5 Dec 2026",
+      time: "4 min",
+      img: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=800&auto=format&fit=crop",
+      pl: {
+        cat: "Gra & RODO",
+        title: "Nauka przez grę: jak Twoje zdjęcia budują grę WroCycle (bez danych GPS)",
+        body: `
+          <p>Zamiast uczyć się zasad segregacji z długich PDF-ów, na podstronie <strong>Gra (/game)</strong> możesz ćwiczyć sortowanie w formie szybkiej gry swipe — przesuwając prawdziwe zdjęcia odpadów do właściwego pojemnika na czas.</p>
+          <p>Co najlepsze, <strong>każde zdjęcie w grze pochodzi od użytkowników</strong>. Po zeskanowaniu odpadu na stronie głównej możesz dobrowolnie zaznaczyć zgodę i dodać je do puli gry, gdzie pojawia się natychmiast na żywo.</p>
+          <p><strong>Prywatność przede wszystkim (RODO / GDPR):</strong> Serwer automatycznie usuwa wszystkie metadane EXIF i współrzędne GPS przed zapisem, moderacja AI odrzuca zdjęcia z twarzami lub etykietami z adresem, a przycisk <strong>Zgłoś</strong> na karcie pozwala natychmiast usunąć dowolne zdjęcie.</p>
+        `
+      },
+      en: {
+        cat: "Game & Privacy",
+        title: "Learn by Swiping: How Your Scans Power the WroCycle Game (GPS-Free & RODO-Safe)",
+        body: `
+          <p>Instead of reading long municipal PDFs, our <strong>Sorting Game (/game)</strong> turns Wrocław waste rules into a fast swipe challenge—sort real items into Yellow, Blue, Green, or Black bins before the 90-second timer runs out.</p>
+          <p>Every card in the deck comes directly from <strong>community scans</strong>. After scanning an item on the home page, you can opt in to share it with the game, where it syncs live into the deck.</p>
+          <p><strong>Privacy by Design (GDPR / RODO):</strong> Before saving any photo, our backend strips all EXIF and GPS location metadata, runs AI moderation to reject faces or personal shipping labels, and includes a one-tap <strong>Report</strong> button on every community card for instant removal.</p>
+        `
+      }
+    }
+  ];
+
   const translations = {
     pl: {
-      nav_home: "Główna",
-      nav_rules: "Zasady",
-      nav_game: "Gra",
-      nav_about: "O projekcie",
-      nav_login: "Zaloguj się",
-      hero_badge: "Eko-Blog",
-      hero_title: 'Lorem Ipsum <span class="text-primary">Dolor Sit</span>',
-      hero_subtitle: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
-      cat_1: "Lorem", cat_2: "Ipsum", cat_3: "Dolor",
-      post1_title: "Lorem ipsum dolor sit amet consectetur",
-      post2_title: "Pellentesque habitant morbi tristique senectus",
-      post3_title: "Curabitur pretium tincidunt lacus nulla",
+      nav_home: "Główna", nav_game: "Gra",
+      hero_badge: "Eko-Blog WroCycle",
+      hero_title: 'Wiedza, która <span class="text-primary">ułatwia segregację</span>',
+      hero_subtitle: "Praktyczne artykuły o skanerze AI, zasadach Ekosystem Wrocław, systemie kaucyjnym i naszej grze społecznościowej.",
+      cat_1: "AI Skaner", tag_1: "Technologia",
+      post1_title: "Jak działa Eko-Skaner AI i dlaczego tłusty karton po pizzy to nie papier?",
+      post1_excerpt: "Skieruj aparat telefonu na odpad, a WroCycle w czasie rzeczywistym wskaże właściwy kosz we Wrocławiu — bez zgadywania przy zsypie w akademiku.",
+      cat_2: "Wrocław &amp; PSZOK", tag_2: "Przewodnik",
+      post2_title: "System kaucyjny, PSZOK i zakaz ubrań w zmieszanych — gdzie oddać resztę?",
+      post2_excerpt: "Gdzie we Wrocławiu oddać zepsute słuchawki, stare ubrania po przeprowadzce czy przeterminowane leki? Sprawdź naszą interaktywną mapę punktów.",
+      cat_3: "Gra &amp; RODO", tag_3: "Społeczność",
+      post3_title: "Nauka przez grę: jak Twoje zdjęcia budują grę WroCycle (bez danych GPS)",
+      post3_excerpt: "Każdy zeskanowany odpad możesz dobrowolnie dodać do naszej gry swipe. Zobacz, jak chronimy Twoją prywatność dzięki automatycznemu usuwaniu EXIF i moderacji AI.",
       read_more: 'Czytaj więcej <span class="material-symbols-outlined text-sm">arrow_forward</span>',
-      load_more: '<span class="material-symbols-outlined text-lg">expand_more</span> Załaduj więcej',
-      newsletter_title: "Lorem ipsum dolor sit",
-      newsletter_desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.",
-      email_placeholder: "Twój adres e-mail",
-      subscribe_btn: "Zapisz się",
-      footer_copy: "© 2024 EkoSzkoła Polska · Lorem ipsum dolor sit amet",
-      footer_privacy: "Polityka",
-      footer_contact: "Kontakt",
-      footer_guide: "Poradnik",
-      tab_home: "Główna",
-      tab_rules: "Zasady",
-      tab_game: "Gra",
+      cta_title: "Chcesz sprawdzić swój odpad od razu?",
+      cta_desc: "Uruchom skaner AI na stronie głównej albo zagraj w naszą grę edukacyjną.",
+      cta_scanner: "Uruchom Skaner AI", cta_game: "Zagraj w Grę",
+      close_btn: "Zamknij",
+      footer_copy: "© 2026 WroCycle · Segregacja odpadów we Wrocławiu",
+      tab_home: "Główna", tab_game: "Gra",
     },
     en: {
-      nav_home: "Home",
-      nav_rules: "Rules",
-      nav_game: "Game",
-      nav_about: "About",
-      nav_login: "Log in",
-      hero_badge: "Eco-Blog",
-      hero_title: 'Lorem Ipsum <span class="text-primary">Dolor Sit</span>',
-      hero_subtitle: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
-      cat_1: "Lorem", cat_2: "Ipsum", cat_3: "Dolor",
-      post1_title: "Lorem ipsum dolor sit amet consectetur",
-      post2_title: "Pellentesque habitant morbi tristique senectus",
-      post3_title: "Curabitur pretium tincidunt lacus nulla",
+      nav_home: "Home", nav_game: "Game",
+      hero_badge: "WroCycle Eco-Blog",
+      hero_title: 'Knowledge that <span class="text-primary">makes sorting easy</span>',
+      hero_subtitle: "Practical guides on our AI scanner, Ekosystem Wrocław rules, Kaucja deposits, and our community sorting game.",
+      cat_1: "AI Scanner", tag_1: "Technology",
+      post1_title: "How WroCycle's AI Eco-Scanner Works — And Why Greasy Pizza Boxes Aren't Paper",
+      post1_excerpt: "Point your phone camera at any item and WroCycle identifies the right Wrocław bin in real time—no more guessing at the dorm bins.",
+      cat_2: "Wrocław &amp; PSZOK", tag_2: "Guide",
+      post2_title: "Kaucja Deposits, PSZOK & the 2025 Clothes Rule — Where Special Waste Goes",
+      post2_excerpt: "Where in Wrocław do broken headphones, old clothes, or expired medicines go? Explore our interactive drop-off map.",
+      cat_3: "Game &amp; Privacy", tag_3: "Community",
+      post3_title: "Learn by Swiping: How Your Scans Power the WroCycle Game (GPS-Free & RODO-Safe)",
+      post3_excerpt: "You can optionally share scanned waste photos into our swipe game. Here is how automatic EXIF stripping and AI moderation protect your privacy.",
       read_more: 'Read more <span class="material-symbols-outlined text-sm">arrow_forward</span>',
-      load_more: '<span class="material-symbols-outlined text-lg">expand_more</span> Load more',
-      newsletter_title: "Lorem ipsum dolor sit",
-      newsletter_desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.",
-      email_placeholder: "Your email address",
-      subscribe_btn: "Subscribe",
-      footer_copy: "© 2024 EkoSzkoła Polska · Lorem ipsum dolor sit amet",
-      footer_privacy: "Privacy",
-      footer_contact: "Contact",
-      footer_guide: "Guide",
-      tab_home: "Home",
-      tab_rules: "Rules",
-      tab_game: "Game",
+      cta_title: "Want to test an item right now?",
+      cta_desc: "Launch the AI scanner on the home page or jump into our sorting game.",
+      cta_scanner: "Launch AI Scanner", cta_game: "Play the Game",
+      close_btn: "Close",
+      footer_copy: "© 2026 WroCycle · Waste sorting in Wrocław",
+      tab_home: "Home", tab_game: "Game",
     }
   };
 
   let currentLang = localStorage.getItem('wrocycle_lang') || 'pl';
+  let openArticleIdx = null;
 
   function setLang(lang) {
     currentLang = lang;
     localStorage.setItem('wrocycle_lang', lang);
     document.documentElement.lang = lang;
+    document.getElementById('lang-pl').className = lang === 'pl' ? 'text-primary font-bold px-1.5 py-0.5 rounded bg-primary/10' : 'hover:text-primary transition-colors px-1.5 py-0.5 rounded';
+    document.getElementById('lang-en').className = lang === 'en' ? 'text-primary font-bold px-1.5 py-0.5 rounded bg-primary/10' : 'hover:text-primary transition-colors px-1.5 py-0.5 rounded';
 
-    // Toggle button styles
-    document.getElementById('lang-pl').className = lang === 'pl'
-      ? 'text-primary font-bold px-1.5 py-0.5 rounded bg-primary/10'
-      : 'hover:text-primary transition-colors px-1.5 py-0.5 rounded';
-    document.getElementById('lang-en').className = lang === 'en'
-      ? 'text-primary font-bold px-1.5 py-0.5 rounded bg-primary/10'
-      : 'hover:text-primary transition-colors px-1.5 py-0.5 rounded';
-
-    // Apply translations
     const t = translations[lang];
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (t[key] !== undefined) el.innerHTML = t[key];
     });
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-      const key = el.getAttribute('data-i18n-placeholder');
-      if (t[key] !== undefined) el.placeholder = t[key];
-    });
+    if (openArticleIdx !== null) renderArticleModal(openArticleIdx);
   }
 
-  // Init
+  function renderArticleModal(idx) {
+    const a = ARTICLES[idx];
+    const content = a[currentLang] || a.pl;
+    document.getElementById('modal-img').src = a.img;
+    document.getElementById('modal-cat').textContent = content.cat;
+    document.getElementById('modal-author').textContent = a.author;
+    document.getElementById('modal-date').textContent = a.date;
+    document.getElementById('modal-time').textContent = a.time;
+    document.getElementById('modal-title').textContent = content.title;
+    document.getElementById('modal-body').innerHTML = content.body;
+  }
+
+  function openArticle(idx) {
+    openArticleIdx = idx;
+    renderArticleModal(idx);
+    document.getElementById('article-modal').classList.remove('hidden');
+  }
+
+  function closeArticle() {
+    openArticleIdx = null;
+    document.getElementById('article-modal').classList.add('hidden');
+  }
+
   setLang(currentLang);
 </script>
 </body>
