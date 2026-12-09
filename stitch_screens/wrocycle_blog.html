@@ -121,7 +121,7 @@
             </div>
             <div class="absolute bottom-3 right-3">
               <span class="read-time bg-black/50 text-white text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1">
-                <span class="material-symbols-outlined text-xs">schedule</span> 4 min
+                <span class="material-symbols-outlined text-xs">schedule</span> 6 min
               </span>
             </div>
           </div>
@@ -154,7 +154,7 @@
             </div>
             <div class="absolute bottom-3 right-3">
               <span class="read-time bg-black/50 text-white text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1">
-                <span class="material-symbols-outlined text-xs">schedule</span> 5 min
+                <span class="material-symbols-outlined text-xs">schedule</span> 6 min
               </span>
             </div>
           </div>
@@ -187,7 +187,7 @@
             </div>
             <div class="absolute bottom-3 right-3">
               <span class="read-time bg-black/50 text-white text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1">
-                <span class="material-symbols-outlined text-xs">schedule</span> 4 min
+                <span class="material-symbols-outlined text-xs">schedule</span> 6 min
               </span>
             </div>
           </div>
@@ -308,72 +308,159 @@
     {
       author: "Ryan Oliver",
       date: "9 Dec 2026",
-      time: "4 min",
+      time: "6 min",
       img: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=800&auto=format&fit=crop",
       pl: {
         cat: "AI Skaner",
         title: "Jak działa Eko-Skaner AI i dlaczego tłusty karton po pizzy to nie papier?",
         body: `
-          <p>Codziennie w akademikach we Wrocławiu powtarza się to samo pytanie przy zsypie: <em>„Gdzie wyrzucić pudełko po pizzy?”</em>. Właśnie po to zbudowaliśmy <strong>WroCycle</strong> — żeby odpowiedź pojawiała się w sekundę, zamiast kończyć w złym koszu.</p>
-          <p>Nasz <strong>Eko-Skaner AI</strong> na stronie głównej działa w dwóch trybach: możesz zrobić lub przesłać zdjęcie (analizowane przez modele Gemini / Flash) albo uruchomić <strong>skanowanie wideo na żywo</strong>, które strumieniuje obraz prosto do Gemini Live i od razu wyświetla kolor pojemnika oraz krótką instrukcję.</p>
-          <p>Jedną z najczęstszych pułapek we Wrocławiu jest właśnie <strong>tłusty karton po pizzy</strong>: czyste pudełko wrzucasz do niebieskiego kosza (Papier), ale zatłuszczone resztkami sera i oleju musi trafić do <strong>czarnego pojemnika (Zmieszane)</strong>. To samo dotyczy jednorazowych kubków po kawie i paragonów termicznych.</p>
+          <p>Każdy, kto mieszkał w akademiku we Wrocławiu — czy to na osiedlu Wittigowo (T-15, T-17, T-19), czy w wynajmowanym pokoju na Grunwaldzie — zna ten moment zawahania przy kolorowych pojemnikach na śmieci. W jednej ręce trzymasz pudełko po późnej pizzy, w drugiej aluminiową folię po kebabie albo kubek po kawie na wynos, a nad głową wisi tabliczka z pięcioma frakcjami odpadów. Jeśli wrzucisz coś do złego kosza, cała partia surowca może zostać zanieczyszczona, a administracja akademika lub wspólnota mieszkaniowa naraża się na wyższe opłaty za wywóz odpadów.</p>
+          <p>Właśnie z tego codziennego problemu narodził się <strong>WroCycle</strong>. Zamiast zmuszać studentów do przekopywania się przez kilkunastostronicowe PDF-y spółki Ekosystem Wrocław, stworzyliśmy narzędzie, które daje jednoznaczną odpowiedź w ułamku sekundy: który kolor pojemnika wybrać i co dokładnie zrobić z opakowaniem przed wyrzuceniem.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Dwa tryby skanowania: wideo na żywo i pojedyncze zdjęcie</h3>
+          <p>Sercem naszej strony głównej jest <strong>Eko-Skaner AI</strong>, który zaprojektowaliśmy z myślą o szybkości działania na smartfonie. Pierwszy tryb to klasyczne zdjęcie lub przesłanie pliku z galerii. Po naciśnięciu migawki lub wybraniu fotografii obraz trafia do naszego backendu FastAPI (<code>/api/classify</code>), gdzie model wizyjny analizuje nie tylko sam obiekt, ale też jego stan — na przykład czy karton jest czysty, czy ma ślady tłuszczu albo czy butelka posiada symbol systemu kaucyjnego.</p>
+          <p>Drugi, jeszcze szybszy tryb to <strong>skanowanie wideo na żywo</strong> (<code>/ws/live-scan</code>). Gdy klikniesz przycisk „Uruchom Skaner”, przeglądarka otwiera tylny aparat telefonu i nawiązuje lekkie połączenie WebSocket z naszym serwerem, który bezpiecznie pośredniczy w komunikacji z modelem <strong>Gemini Live</strong>. Zamiast przesyłać ciężkie wideo w 30 klatkach na sekundę i marnować pakiet danych w akademiku, aplikacja wysyła skompresowaną klatkę JPEG co około 1,2 sekundy. Jak tylko model rozpozna przedmiot w kadrze, wywołuje ustrukturyzowane narzędzie klasyfikujące i na dole podglądu natychmiast pojawia się kolorowy baner z nazwą odpadu, docelowym koszem oraz krótką instrukcją działania.</p>
+          <p>Dzięki takiemu podejściu nie musisz nawet klikać „Zrób zdjęcie” — wystarczy skierować telefon na puszkę, słoik czy tackę po gotowym daniu z Żabki, a odpowiedź pojawia się na ekranie sama. Jeśli serwer podstawowego modelu (Gemma 4 26B) doświadcza chwilowego przeciążenia, system automatycznie przełącza się na szybkie modele Gemini Flash lub Flash-Lite, aby skaner działał niezawodnie o każdej porze dnia i nocy.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Dlaczego tłusty karton po pizzy nie idzie do niebieskiego kosza?</h3>
+          <p>Jednym z najczęściej powtarzających się błędów podczas segregacji we Wrocławiu jest wrzucanie każdego papieru automatycznie do niebieskiego pojemnika. Na pierwszy rzut oka pudełko po pizzy to zwykła tektura, więc wydaje się oczywistym kandydatem do makulatury. Problem zaczyna się w momencie, gdy karton wchłonie olej z sera, sos pomidorowy lub resztki jedzenia.</p>
+          <p>Podczas recyklingu papieru makulatura jest rozpuszczana w wodzie w celu odzyskania włókien celulozowych. Tłuszcz i olej nie mieszają się z wodą — tworzą plamy i zanieczyszczają całą kadź z masą papierniczą, co obniża jakość odzyskanego papieru lub całkowicie uniemożliwia jego przetworzenie. Dlatego wytyczne <strong>Ekosystem Wrocław</strong> są jednoznaczne: czysty, suchy karton (np. pudełko wysyłkowe bez taśmy klejącej lub czysta górna pokrywa pudełka po pizzy, jeśli ją oderwiesz) trafia do <strong>niebieskiego pojemnika (Papier)</strong>, natomiast zatłuszczony spód lub cały brudny karton po pizzy musi trafić do <strong>czarnego pojemnika (Odpady zmieszane)</strong>.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Inne studenckie pułapki: kubki po kawie, paragony i folia po kebabie</h3>
+          <p>Pudełko po pizzy to nie jedyny podchwytliwy odpad w życiu studenta. Drugim klasycznym przykładem są jednorazowe <strong>kubki po kawie na wynos</strong>. Choć z zewnątrz wyglądają jak zwykły karton, od środka wyłożone są cienką warstwą polietylenu, która chroni kubek przed przemakaniem. Oddzielenie plastiku od papieru w standardowym recyklingu jest bardzo trudne, dlatego takie kubki (poza wieczkiem, które trafia do żółtego pojemnika) wrzucamy do <strong>odpadów zmieszanych (czarny kosz)</strong>.</p>
+          <p>Trzecią pułapką są <strong>paragony fiskalne</strong>. Drukowane są na papierze termicznym zawierającym związki chemiczne (m.in. bisfenole), które są szkodliwe w procesie przerobu makulatury. Z tego powodu każdy paragon ze sklepu powinien wylądować w czarnym koszu, nigdy w niebieskim. Podobnie jest z mocno zatłuszczoną <strong>folią po kebabie</strong> lub kubkiem po zupce chińskiej zabrudzonym resztkami oleju i przypraw — jeśli opakowanie jest wyraźnie zanieczyszczone tłuszczem i nie da się go łatwo opróżnić, bezpieczniejszym wyborem dla jakości recyklingu są odpady zmieszane.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Proste nawyki, które robią różnicę</h3>
+          <p>Dobra segregacja nie wymaga mycia śmieci pod bieżącą wodą. Wręcz przeciwnie — szkoda czystej wody pitnej na płukanie opakowań po jogurcie czy sosie. Wystarczy dokładnie opróżnić pojemnik z resztek jedzenia, zgnieść plastikową butelkę PET lub puszkę (chyba że ma znak systemu kaucyjnego — wtedy jej nie zgniataj!) i odkręcić metalową zakrętkę od słoika, wrzucając ją do żółtego pojemnika, a sam słoik do zielonego. Jeśli masz jakiekolwiek wątpliwości, po prostu otwórz WroCycle, skieruj aparat na odpad i sprawdź wynik w sekundę.</p>
         `
       },
       en: {
         cat: "AI Scanner",
         title: "How WroCycle's AI Eco-Scanner Works — And Why Greasy Pizza Boxes Aren't Paper",
         body: `
-          <p>Every day in Wrocław dormitories, students stand in front of the bins asking the same question: <em>"Where does this pizza box go?"</em> We built <strong>WroCycle</strong> so you get the right answer in one second instead of guessing.</p>
-          <p>Our <strong>AI Eco-Scanner</strong> on the home page works in two modes: upload or snap a single photo, or use <strong>Live Video AI</strong> powered by Gemini Live to stream your camera feed and highlight the exact bin color and action rule automatically.</p>
-          <p>One of the biggest traps under Ekosystem Wrocław rules is the <strong>pizza box</strong>: clean cardboard belongs in the blue paper bin, while greasy, food-stained cardboard must go in the <strong>black mixed-waste bin</strong>—alongside takeaway coffee cups and thermal paper receipts.</p>
+          <p>Anyone who has lived in a Wrocław student dormitory—whether at Wittigowo (T-15, T-17, T-19) or in a shared flat near Plac Grunwaldzki—knows that moment of hesitation in front of the colorful recycling bins. In one hand you are holding a late-night pizza box, in the other an oily kebab wrapper or a takeaway coffee cup, and the sign above the bins lists five separate fractions. Tossing one wrong item into a recycling bin can contaminate an entire batch of recoverable material and trigger higher waste fees for the whole dorm building.</p>
+          <p>That everyday friction is the exact reason we built <strong>WroCycle</strong>. Instead of forcing students to scroll through long municipal PDFs from Ekosystem Wrocław, we designed a mobile-first web app that gives a split-second, crystal-clear answer: which bin color to use, and what action to take before throwing the item away.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Two Scanning Modes: Live Video AI and Single-Photo Snapshot</h3>
+          <p>At the heart of our home page is the <strong>AI Eco-Scanner</strong>, engineered specifically for speed on a phone screen. The first mode lets you snap or upload a single photo from your camera roll. Once selected, the image is sent to our FastAPI backend (<code>/api/classify</code>), where a vision model evaluates both the object and its condition—such as whether cardboard is clean or grease-stained, or whether a beverage bottle belongs to the Polish deposit return system.</p>
+          <p>The second, even faster mode is <strong>Live Video AI</strong> (<code>/ws/live-scan</code>). When you tap "Launch Scanner," your browser opens the rear camera and connects over a lightweight WebSocket to our server, which securely proxies frames to <strong>Gemini Live</strong>. Rather than streaming heavy 30fps video and burning through your mobile data, WroCycle sends a compact 512px JPEG frame roughly every 1.2 seconds. The moment the model recognizes a waste item in view, it triggers a structured tool call and displays a color-coded banner right inside the viewfinder with the bin color, item name, and exact sorting action.</p>
+          <p>You do not even need to press a shutter button—just point your phone at a soda can, a jam jar, or a Żabka food tray and the answer appears automatically. And if the primary model experiences a temporary traffic spike, our backend automatically falls back to Gemini Flash and Flash-Lite so the scanner stays responsive day and night.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Why Greasy Pizza Boxes Do Not Belong in the Blue Paper Bin</h3>
+          <p>One of the most common sorting mistakes in Wrocław is assuming that every piece of cardboard automatically goes into the blue paper bin. At first glance, a pizza box looks like standard corrugated cardboard. The trouble starts as soon as the cardboard absorbs melted cheese oil, garlic sauce, or food grease.</p>
+          <p>During paper recycling, collected cardboard is pulped in large vats of water to separate cellulose fibers. Oil and grease do not dissolve in water; instead, they form stains that ruin the pulp and can force an entire batch to be rejected. Under <strong>Ekosystem Wrocław</strong> guidelines, clean and dry cardboard (such as delivery boxes with tape removed, or the clean top lid of a pizza box if you tear it off) goes into the <strong>blue paper bin</strong>, whereas the greasy bottom half—or any heavily oil-stained box—must go into the <strong>black mixed-waste bin</strong>.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Other Dorm Traps: Coffee Cups, Receipts, and Kebab Wrappers</h3>
+          <p>Pizza boxes are not the only tricky item in student life. Disposable <strong>takeaway coffee cups</strong> look like paper on the outside, yet they are lined internally with a thin polyethylene film to stop hot liquid from leaking through. Standard paper mills cannot easily separate that plastic coating, so the cup itself goes into the <strong>black mixed-waste bin</strong> (while the plastic lid goes into the yellow bin).</p>
+          <p><strong>Thermal store receipts</strong> are another classic trap. They are coated with heat-reactive chemicals (including bisphenols) that contaminate recycled paper pulp, meaning receipts always belong in mixed waste rather than blue paper. Similarly, a grease-soaked <strong>kebab foil wrapper</strong> or a heavily soiled instant-noodle cup should go into the black bin when food residue cannot be emptied cleanly.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Simple Habits That Make Sorting Effortless</h3>
+          <p>Effective sorting does not require washing trash under running tap water—wasting clean drinking water on empty yogurt cups defeats the purpose. Simply empty out leftover food, crush standard PET bottles and cans to save space in the dorm chute (unless they carry the Kaucja deposit logo, in which case keep them uncrushed!), and unscrew metal lids from glass jars before placing the lid in yellow and the jar in green. Whenever you are unsure, open WroCycle, point your camera, and let the scanner tell you in one second.</p>
         `
       }
     },
     {
       author: "Jakub Połaczański",
       date: "7 Dec 2026",
-      time: "5 min",
+      time: "6 min",
       img: "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?q=80&w=800&auto=format&fit=crop",
       pl: {
         cat: "Wrocław & PSZOK",
         title: "System kaucyjny, PSZOK i zakaz ubrań w zmieszanych — gdzie oddać resztę?",
         body: `
-          <p>Segregacja w domu to nie tylko pięć podstawowych kolorów koszy. W Polsce obowiązują zasady, o których wielu studentów dowiaduje się dopiero przy przeprowadzce lub wizycie w sklepie.</p>
-          <p><strong>1. System kaucyjny (Kaucja):</strong> Butelki PET (do 3 l), puszki aluminiowe (do 1 l) i zwrotne butelki szklane ze znakiem kaucji <strong>nie powinny być zgniatane</strong> — oddaj je w sklepie lub w butelkomacie, aby odzyskać zwrot.</p>
-          <p><strong>2. Zakaz ubrań w zmieszanych (od 2025 r.) i elektrośmieci:</strong> Stare ubrania, buty, kable, ładowarki czy zepsuta elektronika nie mogą trafiać do zwykłego kosza. Na naszej <strong>interaktywnej mapie Wrocławia</strong> na stronie głównej znajdziesz czynne punkty <strong>PSZOK</strong> (ul. Michalczyka 9 i ul. Szwajcarska 15), informacje o mobilnych autach <strong>SZOT</strong>, kontenerach PCK oraz ponad 140 aptekach przyjmujących przeterminowane leki.</p>
+          <p>Większość codziennych śmieci w akademiku lub mieszkaniu mieści się w pięciu podstawowych pojemnikach: żółtym (metale i tworzywa), niebieskim (papier), zielonym (szkło), brązowym (bio) oraz czarnym (zmieszane). Jednak prędzej czy później każdy mieszkaniec Wrocławia trafia na odpady, których <strong>nie wolno wyrzucić do żadnego z tych pięciu koszy</strong>. Zepsute słuchawki, stara ładowarka, zużyte baterie, przeterminowane leki, a od 2025 roku także stare ubrania i buty wymagają zupełnie innego podejścia.</p>
+          <p>Aby ułatwić życie studentom, na stronie głównej WroCycle umieściliśmy <strong>interaktywną mapę Wrocławia</strong> z filtrami kategorii oraz przyciskiem „Znajdź najbliższy”, który na podstawie lokalizacji wskaże najbliższy czynny punkt odbioru i wyznaczy trasę w Google Maps.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">1. Polski system kaucyjny (Kaucja) — najważniejsza zasada: nie zgniataj!</h3>
+          <p>System kaucyjny w Polsce zmienił sposób, w jaki traktujemy opakowania po napojach. Obejmuje on plastikowe butelki PET o pojemności do 3 litrów, puszki aluminiowe do 1 litra oraz zwrotne butelki szklane do 1,5 litra oznaczone specjalnym symbolem kaucji.</p>
+          <p>Przez lata uczono nas, by zawsze zgniatać butelki i puszki przed wyrzuceniem do żółtego kosza. W przypadku opakowań objętych kaucją zasada jest odwrotna: <strong>nie zgniataj ich i nie odrywaj etykiety</strong>. Automaty kaucyjne (butelkomaty) w sklepach skanują kod kreskowy oraz kształt opakowania. Zgnieciona butelka lub puszka zostanie przez automat odrzucona i stracisz możliwość odzyskania wpłaconej kaucji. W naszym skanerze AI dla takich przedmiotów wyświetla się osobna kategoria <strong>KAUCJA / STORE RETURN</strong> z wyraźnym ostrzeżeniem, żeby oddać opakowanie w sklepie zamiast wrzucać je do kosza.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">2. Zakaz wyrzucania ubrań i tekstyliów od stycznia 2025 roku</h3>
+          <p>Jedną z największych zmian w przepisach unijnych i polskich jest obowiązek selektywnej zbiórki tekstyliów obowiązujący od 1 stycznia 2025 roku. Zużytej odzieży, butów, pościeli, ręczników, zasłon czy pluszaków <strong>nie wolno już wrzucać do czarnego pojemnika na odpady zmieszane</strong>.</p>
+          <p>Co więc zrobić we Wrocławiu, gdy robisz porządek w szafie przed końcem semestru? Masz trzy wygodne opcje, które zebraliśmy na naszej mapie pod filtrem <strong>Ubrania &amp; Tekstylia</strong>:</p>
+          <p>• <strong>PSZOK (Punkt Selektywnego Zbierania Odpadów Komunalnych):</strong> Tekstylia można w każdej chwili oddać bezpłatnie do wrocławskich PSZOK-ów — głównym punktem z dużymi kontenerami na odzież jest <strong>ul. Kazimierza Michalczyka 9</strong>, a drugim czynnym punktem jest <strong>ul. Szwajcarska 15</strong>.</p>
+          <p>• <strong>Mobilne auta SZOT Ekosystemu:</strong> Po wrocławskich osiedlach kursują według harmonogramu specjalne samochody odbierające odzież i tekstylia. Do takiego pojazdu można oddać bezpłatnie maksymalnie dwa szczelnie zamknięte worki (do 120 l) z ubraniami, butami lub galanterią.</p>
+          <p>• <strong>Kontenery charytatywne (np. PCK):</strong> Jeśli ubrania są w dobrym stanie i nadają się do ponownego noszenia, możesz skorzystać z kontenerów organizacji charytatywnych dostępnych w wielu punktach miasta — link do ich wyszukiwania w Google Maps znajdziesz bezpośrednio na karcie pod mapą WroCycle.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">3. Elektrośmieci, baterie i punkty PSZOK we Wrocławiu</h3>
+          <p>Zepsuty czajnik, ładowarka USB, powerbank, stare kable czy rozładowane baterie to odpady niebezpieczne dla środowiska ze względu na metale ciężkie i ogniwa litowo-jonowe. Nigdy nie powinny trafiać do ogólnych koszy w akademiku. We Wrocławiu działają dwa duże punkty <strong>PSZOK</strong> czynne od poniedziałku do piątku w godzinach 8:00–18:00 oraz w soboty 8:00–16:00: <strong>ul. Kazimierza Michalczyka 9</strong> (Szczepin) oraz <strong>ul. Szwajcarska 15</strong> (Muchobór Mały). Warto pamiętać, że <strong>PSZOK przy ul. Janowskiej 51</strong> jest czasowo nieczynny z powodu modernizacji placu — dlatego na naszej mapie wyraźnie oznaczyliśmy go jako zamknięty, abyś nie jechał tam na darmo.</p>
+          <p>Dla studentów mieszkających w okolicach Politechniki Wrocławskiej najwygodniejszym rozwiązaniem na drobne elektrośmieci i baterie są specjalne pojemniki w sklepach RTV i galeriach handlowych, takich jak pobliski <strong>Pasaż Grunwaldzki</strong> (pl. Grunwaldzki 22).</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">4. Przeterminowane leki i gabaryty</h3>
+          <p>Na mapie WroCycle dodaliśmy także zakładki <strong>Leki (Apteki)</strong> oraz <strong>Gabaryty &amp; Inne</strong>. Przeterminowanych tabletek, syropów czy maści nie wolno wrzucać do kosza ani spłukiwać w toalecie — przyjmuje je ponad 140 aptek we Wrocławiu (pamiętaj tylko, by same tabletki w blistrach oddać w aptece, a papierowe kartoniki i ulotki wyrzucić do niebieskiego kosza). Z kolei stare krzesła, meble, farby czy opony oddasz bezpłatnie w czynnych punktach PSZOK.</p>
         `
       },
       en: {
         cat: "Wrocław & PSZOK",
         title: "Kaucja Deposits, PSZOK & the 2025 Clothes Rule — Where Special Waste Goes",
         body: `
-          <p>Sorting waste in Wrocław goes beyond the five standard bin colors. Several important rules apply to items students deal with every week—especially around dorm move-out.</p>
-          <p><strong>1. Polish Kaucja (Deposit System):</strong> Do <strong>not crush</strong> PET bottles (up to 3L), aluminum cans (up to 1L), or returnable glass bottles carrying the Kaucja logo—return them to a store or reverse vending machine for your refund.</p>
-          <p><strong>2. Clothes Ban (since 2025) &amp; E-Waste:</strong> Old clothes, shoes, cables, chargers, and broken electronics cannot go into mixed waste. Use our <strong>interactive Wrocław drop-off map</strong> on the home page to filter active <strong>PSZOK</strong> sites (Michalczyka 9 &amp; Szwajcarska 15), Ekosystem <strong>SZOT</strong> textile vans, PCK bins, and 140+ pharmacies accepting expired medicines.</p>
+          <p>Most everyday dorm waste fits neatly into the five standard recycling bins: yellow (metals and plastics), blue (paper), green (glass), brown (bio-waste), and black (mixed waste). Sooner or later, however, every student in Wrocław ends up holding something that <strong>cannot go into any of those five bins</strong>. Broken headphones, frayed charging cables, dead batteries, expired medicines, and—since January 2025—old clothes and shoes all follow special disposal rules.</p>
+          <p>To save you from guessing or crossing the city unnecessarily, we built an <strong>interactive Wrocław drop-off map</strong> right on the WroCycle home page with category filter pills and a "Find Nearest" geolocation button that opens turn-by-turn directions in Google Maps.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">1. Poland's Kaucja Deposit System — The Golden Rule: Do Not Crush!</h3>
+          <p>Poland's deposit return system (<em>Kaucja</em>) covers single-use PET beverage bottles up to 3 liters, aluminum cans up to 1 liter, and returnable glass bottles up to 1.5 liters carrying the official deposit logo.</p>
+          <p>For years, recycling campaigns taught us to crush every plastic bottle and aluminum can before tossing it into the yellow bin. With Kaucja items, you need to do the exact opposite: <strong>do not crush them and leave the barcode label intact</strong>. Reverse vending machines at supermarkets scan both the barcode and the shape of the container. A crushed bottle or can will be rejected by the machine, costing you your deposit refund. When you scan a returnable bottle with WroCycle, our AI flags it as <strong>KAUCJA / STORE RETURN</strong> so you know to bring it back to the store instead of the dorm bin.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">2. The 2025 Ban on Clothes and Textiles in Mixed Waste</h3>
+          <p>Under EU and Polish waste regulations that took effect in January 2025, worn-out clothing, shoes, bedsheets, towels, and household textiles are <strong>no longer allowed in black mixed-waste bins</strong>. Whether you are cleaning out your wardrobe or moving out of your dorm at the end of the semester, you have three official ways to dispose of textiles in Wrocław—all accessible from the <strong>Clothes &amp; Textiles</strong> tab on our map:</p>
+          <p>• <strong>PSZOK Municipal Collection Points:</strong> You can drop off textiles free of charge at Wrocław's active PSZOK centers—<strong>ul. Kazimierza Michalczyka 9</strong> (Wrocław's primary textile hub) and <strong>ul. Szwajcarska 15</strong>.</p>
+          <p>• <strong>Ekosystem SZOT Mobile Vans:</strong> Special municipal vans tour Wrocław neighborhoods on a published schedule, collecting up to two sealed bags (up to 120L each) of clothes, footwear, blankets, or bags per resident at no cost.</p>
+          <p>• <strong>Charity Containers (such as PCK):</strong> Wearable clothes in clean condition can be placed in charity donation bins around the city—our map card links straight to a Google Maps search for nearby PCK containers.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">3. E-Waste, Batteries, and Active Wrocław PSZOK Hours</h3>
+          <p>Broken kettles, USB chargers, power banks, and lithium-ion batteries contain heavy metals and pose fire risks inside regular trash compactors. Never throw electronics into dorm bins. Wrocław's two active <strong>PSZOK</strong> sites—<strong>ul. Kazimierza Michalczyka 9</strong> (Szczepin) and <strong>ul. Szwajcarska 15</strong> (Muchobór Mały)—are open Monday to Friday 8:00–18:00 and Saturday 8:00–16:00. Note that <strong>PSZOK Janowska 51</strong> is temporarily closed for site renovation, which is why our map marks it clearly as closed so you do not make a wasted trip.</p>
+          <p>If you live near Politechnika Wrocławska and only need to drop off small electronics, cables, or dead batteries, electronics retailers and shopping malls like nearby <strong>Pasaż Grunwaldzki</strong> (pl. Grunwaldzki 22) provide convenient indoor collection boxes.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">4. Expired Medicines and Bulky Items</h3>
+          <p>Our map also includes dedicated filters for <strong>Medicines</strong> and <strong>Bulky &amp; Other</strong> waste. Expired pills, syrups, and ointments must never go into household trash or down the toilet; over 140 pharmacies across Wrocław collect them (just remove the cardboard box and paper leaflet first and put those in the blue paper bin). Larger items like broken chairs, paint cans, or tires are accepted free of charge at active PSZOK locations.</p>
         `
       }
     },
     {
       author: "Ylyzaveta Shchehlska",
       date: "5 Dec 2026",
-      time: "4 min",
+      time: "6 min",
       img: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=800&auto=format&fit=crop",
       pl: {
         cat: "Gra & RODO",
         title: "Nauka przez grę: jak Twoje zdjęcia budują grę WroCycle (bez danych GPS)",
         body: `
-          <p>Zamiast uczyć się zasad segregacji z długich PDF-ów, na podstronie <strong>Gra (/game)</strong> możesz ćwiczyć sortowanie w formie szybkiej gry swipe — przesuwając prawdziwe zdjęcia odpadów do właściwego pojemnika na czas.</p>
-          <p>Co najlepsze, <strong>każde zdjęcie w grze pochodzi od użytkowników</strong>. Po zeskanowaniu odpadu na stronie głównej możesz dobrowolnie zaznaczyć zgodę i dodać je do puli gry, gdzie pojawia się natychmiast na żywo.</p>
-          <p><strong>Prywatność przede wszystkim (RODO / GDPR):</strong> Serwer automatycznie usuwa wszystkie metadane EXIF i współrzędne GPS przed zapisem, moderacja AI odrzuca zdjęcia z twarzami lub etykietami z adresem, a przycisk <strong>Zgłoś</strong> na karcie pozwala natychmiast usunąć dowolne zdjęcie.</p>
+          <p>Zasady segregacji odpadów bywają nużące, gdy czyta się je w formie długich tabel i regulaminów. Kiedy projektowaliśmy <strong>WroCycle</strong>, zależało nam na tym, aby studenci nie tylko sprawdzali pojedyncze śmieci w skanerze, ale też szybko utrwalali sobie lokalne reguły we Wrocławiu. Tak powstała nasza podstrona <strong>Gra (/game)</strong> — mobilna gra edukacyjna inspirowana mechaniką „swipe”, w której w 90 sekund przypisujesz odpady do żółtego, niebieskiego, zielonego lub czarnego kosza.</p>
+          <p>Najciekawsze jest jednak to, skąd biorą się zdjęcia w talii kart. Zamiast korzystać wyłącznie ze stockowych, idealnie oświetlonych fotografii z internetu, postanowiliśmy oprzeć grę w całości na <strong>prawdziwych zdjęciach robionych przez użytkowników</strong> — dokładnie takich przedmiotów, jakie faktycznie pojawiają się w akademikach i mieszkaniach we Wrocławiu.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Od skanu do talii kart w czasie rzeczywistym</h3>
+          <p>Cały proces jest błyskawiczny i odbywa się w pełni w przeglądarce. Gdy zeskanujesz odpad na stronie głównej (zarówno zdjęciem, jak i kamerą na żywo) i jego docelowa frakcja pasuje do jednej z czterech frakcji gry (żółty, niebieski, zielony lub czarny kosz), w oknie wyniku pojawia się opcjonalna sekcja pozwalająca dodać fotografię do gry.</p>
+          <p>Jeśli wyrazisz zgodę i klikniesz <strong>„Dodaj do gry”</strong>, zdjęcie trafia na serwer (<code>/api/game-photos</code>), przechodzi weryfikację prywatności i po sekundzie staje się dostępne w endpointcie <code>/api/game-items</code>. Sama gra na bieżąco synchronizuje nowe karty co kilka sekund i umieszcza najnowsze zdjęcia na samym początku talii. Dzięki temu inni studenci — albo Ty sam po kliknięciu „Zagraj teraz” — mogą od razu ćwiczyć sortowanie na realnym przykładzie tacki po obiedzie czy kartonu po mleku.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Prywatność i prawo w Polsce: jak spełniamy RODO i art. 81 Prawa autorskiego?</h3>
+          <p>Umożliwienie użytkownikom dodawania własnych zdjęć do publicznej gry internetowej wiąże się z konkretnymi obowiązkami prawnymi w Polsce i Unii Europejskiej. Dlatego od samego początku zaprojektowaliśmy ten mechanizm w zgodzie z zasadą <em>Privacy by Design</em> (art. 25 RODO) oraz polskim Prawem autorskim:</p>
+          <p>• <strong>Wyraźna, dobrowolna zgoda (art. 6 ust. 1 lit. a RODO):</strong> Okienko zgody w skanerze jest domyślnie <strong>odznaczone</strong>. Dopóki świadomie nie zaznaczysz checkboxa i nie klikniesz „Dodaj do gry”, Twoje zdjęcie ze skanera nie jest nigdzie zapisywane. W treści zgody udzielasz projektowi WroCycle bezpłatnej, niewyłącznej licencji na wyświetlanie zdjęcia wyłącznie w celach edukacyjnych w grze.</p>
+          <p>• <strong>Automatyczne usuwanie metadanych EXIF i GPS (art. 5 RODO — minimalizacja danych):</strong> Zdjęcia z telefonów zawierają ukryte tagi EXIF, w tym dokładne współrzędne GPS miejsca wykonania fotografii, datę oraz model urządzenia. Zanim jakikolwiek plik zostanie zapisany na serwerze, biblioteka Pillow tworzy zupełnie nowy bufor obrazu JPEG bez słownika metadanych i nadaje mu losową nazwę UUID. Żadne dane lokalizacyjne ani oryginalna nazwa pliku nie trafiają na dysk.</p>
+          <p>• <strong>Ochrona wizerunku i danych osobowych (art. 81 ustawy o prawie autorskim):</strong> Publikowanie wizerunku osób trzecich bez ich zgody jest w Polsce zabronione. Zanim zdjęcie trafi do gry, nasz moduł moderacji AI sprawdza kadr i automatycznie odrzuca każdą fotografię zawierającą twarze, sylwetki ludzi, etykiety kurierskie z imieniem i adresem (np. z Paczkomatu), dokumenty, tablice rejestracyjne czy treści nieodpowiednie.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Prawo do usunięcia i szybkie zgłaszanie (art. 17 RODO &amp; DSA)</h3>
+          <p>Zgodnie z europejskim aktem o usługach cyfrowych (DSA) oraz prawem do bycia zapomnianym (art. 17 RODO), użytkownicy muszą mieć prosty sposób na zgłoszenie niepożądanego materiału. Każda karta społecznościowa w grze ma w lewym górnym rogu wyraźny przycisk <strong>Zgłoś</strong>. Jedno kliknięcie wysyła żądanie do <code>/api/game-photos/{id}/report</code>, natychmiast usuwa kartę z talii oraz kasuje plik graficzny z serwera. Dzięki temu gra pozostaje bezpieczna, anonimowa i w stu procentach skupiona na nauce mądrego sortowania odpadów.</p>
         `
       },
       en: {
         cat: "Game & Privacy",
         title: "Learn by Swiping: How Your Scans Power the WroCycle Game (GPS-Free & RODO-Safe)",
         body: `
-          <p>Instead of reading long municipal PDFs, our <strong>Sorting Game (/game)</strong> turns Wrocław waste rules into a fast swipe challenge—sort real items into Yellow, Blue, Green, or Black bins before the 90-second timer runs out.</p>
-          <p>Every card in the deck comes directly from <strong>community scans</strong>. After scanning an item on the home page, you can opt in to share it with the game, where it syncs live into the deck.</p>
-          <p><strong>Privacy by Design (GDPR / RODO):</strong> Before saving any photo, our backend strips all EXIF and GPS location metadata, runs AI moderation to reject faces or personal shipping labels, and includes a one-tap <strong>Report</strong> button on every community card for instant removal.</p>
+          <p>Municipal waste rules are notoriously dull when presented as dense tables and PDF brochures. When we designed <strong>WroCycle</strong>, we wanted students not only to check individual items with the AI scanner, but also to build lasting intuition for Wrocław's sorting rules. That is why we created our <strong>Sorting Game (/game)</strong>—a fast, mobile-first swipe challenge where you have 90 seconds to sort real items into the yellow, blue, green, or black bin.</p>
+          <p>What makes the game truly unique is where the cards come from. Instead of relying on polished stock photos that look nothing like student life, we rebuilt the deck to run on <strong>real photos contributed by users</strong>—capturing the exact packaging, bottles, and food trays that actually show up in Wrocław dorms.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">From Camera Scan to Live Game Deck in Seconds</h3>
+          <p>The workflow is seamless and completely optional. Whenever you scan a waste item on the home page—either by snapping/uploading a photo or using Live Video AI—and the result falls into one of the four game bins (yellow, blue, green, or black), the result card reveals an opt-in box to share that photo with the game.</p>
+          <p>If you choose to opt in and tap <strong>"Add to Game"</strong>, the image is sent to <code>/api/game-photos</code>, passes through our automated privacy pipeline, and becomes available immediately via <code>/api/game-items</code>. The game page polls for new approved items every few seconds and places the newest community photos right at the front of the deck. Whether you tap "Play now" straight from the scanner or open the game on another device, your contribution appears live.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">How We Stay Compliant with GDPR (RODO) and Polish Copyright Law</h3>
+          <p>Allowing users to upload photos into a public web game in Poland and the EU comes with strict legal responsibilities. We engineered the entire pipeline around <em>Privacy by Design</em> (GDPR Article 25) and Polish copyright rules:</p>
+          <p>• <strong>Explicit Opt-In Consent (GDPR Art. 6(1)(a)):</strong> The consent checkbox in the result modal is <strong>unchecked by default</strong>. If you simply scan an item and close the modal, your image is never stored anywhere. By checking the box and clicking "Add to Game," you explicitly opt in and grant WroCycle a free, non-exclusive license to display the waste photo for educational gameplay.</p>
+          <p>• <strong>Automatic EXIF &amp; GPS Stripping (GDPR Art. 5 Data Minimization):</strong> Smartphone photos silently embed EXIF metadata—including exact GPS coordinates of your dorm or apartment, timestamps, and device serials. Before saving any image, our backend re-encodes the pixels into a brand-new RGB JPEG buffer using Pillow, completely wiping all EXIF/IPTC tags and assigning a random UUID filename.</p>
+          <p>• <strong>No People, Faces, or Personal Labels (Polish Copyright Act Art. 81):</strong> Publishing someone else's likeness without their permission is restricted under Polish law, and parcel boxes often carry readable names and addresses. Every submitted photo passes through an AI moderation check that automatically rejects images containing human faces, identifiable people, shipping labels, IDs, license plates, or inappropriate content.</p>
+
+          <h3 class="text-base sm:text-lg font-bold text-on-surface pt-2">Right to Erasure and One-Tap Reporting (GDPR Art. 17 &amp; EU DSA)</h3>
+          <p>Under the EU Digital Services Act (DSA) and GDPR's Right to Erasure, users must have a frictionless way to flag or remove unwanted content. Every community-contributed card in the game displays a visible <strong>Report (Zgłoś)</strong> button in the top-left corner. Tapping it calls <code>/api/game-photos/{id}/report</code>, which immediately removes the entry from the live game feed and deletes the image file from disk. The result is a community-powered learning game that stays safe, anonymous, and focused on smarter recycling in Wrocław.</p>
         `
       }
     }
